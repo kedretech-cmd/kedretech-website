@@ -9,7 +9,8 @@ if (!hash_equals('c2200e2d3ef42302612976ac57e6a8efaccb4d1b7434f31b34525ad658e71a
     echo json_encode(['error' => 'forbidden']);
     exit;
 }
-$posts = json_decode(file_get_contents('php://input'), true);
+$payload = json_decode(file_get_contents('php://input'), true);
+$posts = $payload['posts'] ?? null;
 if (!is_array($posts)) { http_response_code(400); echo json_encode(['error' => 'bad json']); exit; }
 
 $pdo = db();
@@ -47,8 +48,12 @@ foreach ($posts as $p) {
         q('INSERT IGNORE INTO blog_post_tags (post_id, tag_id) VALUES (?, ?)', [$postId, $tagId]);
     }
 }
-/* Remove seed/old posts that are not part of the synced set. */
-$in = implode(',', array_fill(0, count($slugs), '?'));
-$removed = q("DELETE FROM blog_posts WHERE slug NOT IN ($in)", $slugs)->rowCount();
+/* On the final batch, remove seed/old posts not in the full synced set. */
+$removed = 0;
+if (!empty($payload['final']) && !empty($payload['slugs'])) {
+    $all = $payload['slugs'];
+    $in = implode(',', array_fill(0, count($all), '?'));
+    $removed = q("DELETE FROM blog_posts WHERE slug NOT IN ($in)", $all)->rowCount();
+}
 echo json_encode(['created' => $created, 'updated' => $updated, 'removed' => $removed,
                   'total' => (int)val('SELECT COUNT(*) FROM blog_posts')]);
