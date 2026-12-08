@@ -69,7 +69,8 @@ define('IS_DEV', config('app.env') === 'development');
 error_reporting(E_ALL);
 ini_set('display_errors', IS_DEV ? '1' : '0');
 ini_set('log_errors', '1');
-ini_set('error_log', STORAGE . '/logs/php-errors.log');
+/* Serverless (env config): log to stderr so the host's log viewer shows errors. */
+ini_set('error_log', getenv('DB_HOST') ? 'php://stderr' : STORAGE . '/logs/php-errors.log');
 
 foreach (['helpers', 'db', 'security', 'auth', 'settings', 'uploads', 'markdown', 'mailer', 'notify', 'orders', 'inquiries', 'migrate', 'view'] as $lib) {
     require APP . '/lib/' . $lib . '.php';
