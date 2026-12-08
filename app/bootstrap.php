@@ -5,18 +5,52 @@ declare(strict_types=1);
 define('KT', true);
 define('ROOT', dirname(__DIR__));
 define('APP', __DIR__);
-define('STORAGE', ROOT . '/storage');
+/* Serverless hosts (Vercel) have a read-only project filesystem; fall back to /tmp. */
+$storageDir = ROOT . '/storage';
+if (!is_writable($storageDir)) {
+    $storageDir = sys_get_temp_dir() . '/kedretech-storage';
+    foreach (['', '/logs', '/sessions', '/cache', '/attachments'] as $sub) {
+        if (!is_dir($storageDir . $sub)) @mkdir($storageDir . $sub, 0775, true);
+    }
+}
+define('STORAGE', $storageDir);
 
 $configFile = APP . '/config.php';
-if (!is_file($configFile)) {
+if (!is_file($configFile) && getenv('DB_HOST')) {
+    /* Vercel / serverless: configuration comes from environment variables. */
+    $GLOBALS['CONFIG'] = [
+        'app' => [
+            'url' => getenv('APP_URL') ?: 'https://kedreteckweb.vercel.app',
+            'env' => getenv('APP_ENV') ?: 'production',
+            'timezone' => 'Africa/Addis_Ababa',
+            'key' => getenv('APP_KEY') ?: hash('sha256', (string)getenv('DB_PASS')),
+            'setup_token' => getenv('SETUP_TOKEN') ?: '',
+            'minified_assets' => true,
+        ],
+        'db' => [
+            'host' => getenv('DB_HOST'),
+            'port' => (int)(getenv('DB_PORT') ?: 3306),
+            'name' => getenv('DB_NAME'),
+            'user' => getenv('DB_USER'),
+            'pass' => getenv('DB_PASS'),
+            'charset' => 'utf8mb4',
+        ],
+        'mail' => ['driver' => 'none', 'from' => 'no-reply@kedre.tech', 'from_name' => 'KEDRE TECH',
+                   'smtp' => ['host' => '', 'port' => 587, 'secure' => 'tls', 'user' => '', 'pass' => '']],
+        'telegram' => ['bot_token' => getenv('TELEGRAM_BOT_TOKEN') ?: '', 'chat_id' => getenv('TELEGRAM_CHAT_ID') ?: '',
+                       'relay_url' => '', 'relay_secret' => ''],
+        'uploads' => ['max_file_mb' => 10, 'max_files' => 5],
+    ];
+} elseif (!is_file($configFile)) {
     http_response_code(503);
     header('Content-Type: text/html; charset=utf-8');
     echo '<!doctype html><meta charset="utf-8"><title>Setup required</title><body style="font-family:system-ui;max-width:640px;margin:4rem auto;padding:0 1rem;line-height:1.6">'
        . '<h1>Almost there</h1><p>Copy <code>app/config.example.php</code> to <code>app/config.php</code>, fill in your database details, '
        . 'import <code>install/schema.sql</code>, then reload this page. Full steps are in <code>docs/INSTALL.md</code>.</p></body>';
     exit;
+} else {
+    $GLOBALS['CONFIG'] = require $configFile;
 }
-$GLOBALS['CONFIG'] = require $configFile;
 
 function config(string $key, $default = null)
 {
