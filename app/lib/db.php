@@ -7,12 +7,18 @@ function db(): PDO
     if ($pdo) return $pdo;
     $c = config('db');
     $dsn = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=%s', $c['host'], (int)($c['port'] ?? 3306), $c['name'], $c['charset'] ?? 'utf8mb4');
-    $pdo = new PDO($dsn, $c['user'], $c['pass'], [
+    $options = [
         PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES   => false,
         PDO::ATTR_STRINGIFY_FETCHES  => false,
-    ]);
+    ];
+    /* Managed MySQL (TiDB Cloud etc.) requires TLS. */
+    if (!empty($c['ssl']) || (int)($c['port'] ?? 3306) === 4000) {
+        $options[PDO::MYSQL_ATTR_SSL_CA] = '/etc/ssl/certs/ca-certificates.crt';
+        $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
+    }
+    $pdo = new PDO($dsn, $c['user'], $c['pass'], $options);
     $offset = (new DateTime('now'))->format('P');
     $pdo->exec("SET time_zone = '" . $offset . "'");
     return $pdo;

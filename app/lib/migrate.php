@@ -18,7 +18,11 @@ function run_migrations(): void
 {
     $current = (int)setting('schema_version', '1');
     if ($current >= SCHEMA_VERSION) return;
-    if (!(int)val("SELECT GET_LOCK('kt_migrate', 10)")) return; // another request is upgrading
+    try {
+        if (!(int)val("SELECT GET_LOCK('kt_migrate', 10)")) return; // another request is upgrading
+    } catch (Throwable $e) {
+        // Named locks are unsupported on some managed MySQL (TiDB); steps are idempotent.
+    }
     try {
         $current = (int)(val("SELECT setting_value FROM website_settings WHERE setting_key = 'schema_version'") ?: 1);
         if ($current < 2) migrate_to_2();
@@ -29,7 +33,7 @@ function run_migrations(): void
     } catch (Throwable $e) {
         error_log('migration failed: ' . $e->getMessage());
     } finally {
-        val("SELECT RELEASE_LOCK('kt_migrate')");
+        try { val("SELECT RELEASE_LOCK('kt_migrate')"); } catch (Throwable $e) { /* see GET_LOCK note */ }
     }
 }
 
