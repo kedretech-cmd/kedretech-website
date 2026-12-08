@@ -60,7 +60,7 @@ function inbox_rows(string $having = '', array $params = [], int $limit = 50, st
                    (SELECT m2.body FROM messages m2 WHERE m2.conversation_id = c.id ORDER BY m2.id DESC LIMIT 1) AS last_body,
                    (SELECT m3.sender_type FROM messages m3 WHERE m3.conversation_id = c.id ORDER BY m3.id DESC LIMIT 1) AS last_sender
                  FROM conversations c JOIN orders o ON o.id = c.order_id LEFT JOIN messages m ON m.conversation_id = c.id
-                 WHERE $where GROUP BY c.id $having ORDER BY c.last_message_at DESC LIMIT " . (int)$limit, $params);
+                 WHERE $where GROUP BY c.id, c.last_message_at, o.id, o.order_number, o.customer_name, o.project_title, o.status $having ORDER BY c.last_message_at DESC LIMIT " . (int)$limit, $params);
 }
 
 /* ---------- Settings ---------- */

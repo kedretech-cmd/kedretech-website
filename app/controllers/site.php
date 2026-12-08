@@ -219,7 +219,7 @@ function site_blog(array $p = []): void
     $pg = public_page((int)val("SELECT COUNT(*) FROM blog_posts p WHERE $w", $params), 9, request_path(), array_filter(['q' => $search]));
     $posts = rows("SELECT p.*, c.name AS category, c.slug AS category_slug FROM blog_posts p LEFT JOIN blog_categories c ON c.id = p.category_id
                    WHERE $w ORDER BY p.published_at DESC, p.id DESC LIMIT {$pg['per']} OFFSET {$pg['offset']}", $params);
-    $categories = rows("SELECT c.name, c.slug, COUNT(p.id) n FROM blog_categories c JOIN blog_posts p ON p.category_id = c.id AND p.status = 'published' GROUP BY c.id ORDER BY c.name");
+    $categories = rows("SELECT c.name, c.slug, COUNT(p.id) n FROM blog_categories c JOIN blog_posts p ON p.category_id = c.id AND p.status = 'published' GROUP BY c.id, c.name, c.slug ORDER BY c.name");
     render('public/blog', compact('posts', 'categories', 'heading', 'search', 'pg', 'filter'), 'public', [
         'title' => $heading === 'Blog' ? 'Blog' : $heading . ' — Blog',
         'description' => 'Practical articles on web development, mobile apps, design and engineering from the KEDRE TECH team.',
@@ -315,7 +315,7 @@ function site_sitemap(): void
     foreach (rows("SELECT slug, title, featured_image, GREATEST(updated_at, published_at) m FROM blog_posts WHERE status = 'published' AND published_at <= NOW() ORDER BY published_at DESC") as $r) {
         $urls[] = ['/blog/' . $r['slug'], $r['m'], '0.6', $r['featured_image'] ? [[$r['featured_image'], $r['title']]] : []];
     }
-    foreach (rows("SELECT c.slug, MAX(GREATEST(p.updated_at, p.published_at)) m FROM blog_categories c JOIN blog_posts p ON p.category_id = c.id AND p.status = 'published' AND p.published_at <= NOW() GROUP BY c.id") as $r) {
+    foreach (rows("SELECT c.slug, MAX(GREATEST(p.updated_at, p.published_at)) m FROM blog_categories c JOIN blog_posts p ON p.category_id = c.id AND p.status = 'published' AND p.published_at <= NOW() GROUP BY c.id, c.slug") as $r) {
         $urls[] = ['/blog/category/' . $r['slug'], $r['m'], '0.4', []];
     }
 
