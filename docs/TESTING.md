@@ -50,7 +50,10 @@ To run the suite yourself on a local copy: start `php -S 127.0.0.1:8080 index.ph
 
 `php tests/unicode_test.php` — no database needed. Checks that every Ethiopic letter (U+1200–139F, U+2D80–2DDF,
 U+AB00–AB2F, U+1E7E0–1E7FF) passes through `md()`, `paragraphs()` and `lines()` unchanged, with no U+FFFD,
-in paragraphs, headings, lists, quotes, bold and code. Result: 11 passed, 0 failed (the v2.0 code fails 7).
+in paragraphs, headings, lists, quotes, bold and code. Result (v2.0.2): 16 passed, 0 failed, including ordered-list numbering (the v2.0 code fails 7 of the first 11).
+
+`tests/e2e.py` (v2.0.2): 185 passed, 1 failed. The failure (“home blog section shows thumbnails”) also fails on
+v2.0.1: on a fresh install the newest sample posts have no featured image. It is test data, not a site bug.
 
 ## Manual checklist after deployment
 

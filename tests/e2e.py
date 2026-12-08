@@ -309,4 +309,16 @@ r=post(adm,f'/admin/orders/{oid}/delete',{'confirm_number':num,'current_password
 check('order deleted', 'were deleted' in r.text)
 check('deleted order gone', adm.get(B+f'/admin/orders/{oid}').status_code==404)
 
+print('== Structured data (JSON-LD)')
+def ld(path):
+    h=requests.get(B+path).text
+    blocks=[json.loads(b) for b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', h, re.S)]
+    return [n['@type'] for b in blocks for n in b.get('@graph',[b])], blocks
+t,_=ld('/'); check('home: Organization, WebSite, ProfessionalService once each', all(t.count(x)==1 for x in ['Organization','WebSite','ProfessionalService']), t)
+t,_=ld('/services/website-development'); check('service: Service + BreadcrumbList, no duplicates', 'BreadcrumbList' in t and 'Service' in t and len(t)==len(set(t)), t)
+slug=re.search(r'href="[^"]*/blog/([a-z0-9-]+)"', requests.get(B+'/blog').text).group(1)
+t,b=ld('/blog/'+slug); bp=[x for x in b if x.get('@type')=='BlogPosting']
+check('blog post: BlogPosting + BreadcrumbList', 'BlogPosting' in t and 'BreadcrumbList' in t and len(t)==len(set(t)), t)
+check('blog post: BlogPosting fields', bool(bp) and all(k in bp[0] for k in ['headline','description','image','datePublished','dateModified','author','publisher','mainEntityOfPage','inLanguage']))
+
 print(f'\nRESULT: {ok} passed, {fail} failed')

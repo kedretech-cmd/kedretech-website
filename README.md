@@ -63,6 +63,17 @@ Licence files are in `assets/vendor/`.
 
 ## Changelog
 
+**v2.0.2 (8 Dec 2026) — blog lists, structured data**
+- Fixed: ordered lists in blog articles restarted numbering (1, 2, 3, 4, 1). Same root cause as v2.0.1 — a ህ/ቅ
+  inside an item cut the line, the leftover became a paragraph and closed the list. `md()` now also keeps one list
+  across blank lines between items and wrapped item lines, and honours a list that starts at a number other than 1.
+- JSON-LD: every page's `<head>` prints one `@graph` with Organization, WebSite and ProfessionalService (open 24/7,
+  Addis Ababa, ET, no street address). Blog articles add BlogPosting (headline, SEO description, featured image,
+  dates, author/publisher = KEDRE TECH, canonical, `inLanguage` "am" for Amharic articles) and BreadcrumbList;
+  service pages add Service and BreadcrumbList. Page schema that repeats a site-wide type is never printed twice.
+- Repo: empty `storage/` folders are kept with `.gitkeep`, so a fresh clone runs without setup.
+- Tests: `tests/unicode_test.php` 16 checks (lists added); `tests/e2e.py` +4 JSON-LD checks.
+
 **v2.0.1 (8 Dec 2026) — Amharic letters in blog posts**
 - Fixed: blog article bodies showed black diamonds (U+FFFD) instead of ህ and ቅ (also ኅ ዅ ጅ ፅ ᎅ ⶅ ⷅ ꬅ).
   Line splitting used PCRE `\R` without the `u` flag, which treats byte 0x85 inside those letters as a line break.

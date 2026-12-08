@@ -48,6 +48,69 @@ function icon(string $name, string $class = ''): string
     return '<i class="bi ' . e($name) . ($class ? ' ' . e($class) : '') . '" aria-hidden="true"></i>';
 }
 
+/**
+ * Site-wide structured data, printed once in the shared <head> of every page:
+ * Organization, WebSite and ProfessionalService linked by @id. Page-level schema
+ * (BlogPosting, Service, BreadcrumbList, FAQPage) points back to these ids.
+ */
+function site_schema_graph(): array
+{
+    $home  = abs_url('/');
+    $org   = $home . '#organization';
+    $phone = '+' . intl_phone((string)setting('contact_phone', '0982923434'));
+    $email = (string)setting('contact_email', 'kedretech@gmail.com');
+    $address = ['@type' => 'PostalAddress', 'addressLocality' => 'Addis Ababa', 'addressCountry' => 'ET'];
+    return [
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            [
+                '@type' => 'Organization',
+                '@id' => $org,
+                'name' => 'KEDRE TECH',
+                'url' => $home,
+                'logo' => ['@type' => 'ImageObject', 'url' => abs_url(setting('logo_path', 'assets/img/logo-mark.webp'))],
+                'email' => $email,
+                'telephone' => $phone,
+                'address' => $address,
+                'sameAs' => ['https://t.me/kedretech', 'https://www.linkedin.com/in/kedre'],
+            ],
+            [
+                '@type' => 'WebSite',
+                '@id' => $home . '#website',
+                'name' => 'KEDRE TECH',
+                'url' => $home,
+                'publisher' => ['@id' => $org],
+            ],
+            [
+                '@type' => 'ProfessionalService',
+                '@id' => $home . '#business',
+                'name' => 'KEDRE TECH',
+                'url' => $home,
+                'image' => abs_url(setting('og_image', 'assets/img/og-image.jpg')),
+                'telephone' => $phone,
+                'email' => $email,
+                'address' => $address,
+                'areaServed' => ['@type' => 'Country', 'name' => 'Ethiopia'],
+                'parentOrganization' => ['@id' => $org],
+                'openingHoursSpecification' => [[
+                    '@type' => 'OpeningHoursSpecification',
+                    'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+                    'opens' => '00:00',
+                    'closes' => '23:59',
+                ]],
+            ],
+        ],
+    ];
+}
+
+/** True when a text is mostly Ethiopic script (used for inLanguage "am"). */
+function is_amharic(string $text): bool
+{
+    $ethiopic = preg_match_all('/[\x{1200}-\x{139F}\x{2D80}-\x{2DDF}\x{AB00}-\x{AB2F}]/u', $text);
+    $latin = preg_match_all('/[A-Za-z]/', $text);
+    return $ethiopic > 0 && $ethiopic >= $latin;
+}
+
 function json_ld(array $data): string
 {
     return '<script type="application/ld+json">' . json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) . '</script>';

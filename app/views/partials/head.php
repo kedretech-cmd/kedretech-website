@@ -39,4 +39,12 @@ $canonical = $page['canonical'] ?? null;
 <link rel="stylesheet" href="<?= e(asset('assets/css/site.css')) ?>">
 <?php if (!empty($css)): ?><link rel="stylesheet" href="<?= e(asset($css)) ?>">
 <?php endif; ?>
-<?php foreach ((array)($page['schema'] ?? []) as $s) echo json_ld($s), "\n"; ?>
+<?php
+// One site-wide @graph (Organization, WebSite, ProfessionalService), then the page's own schema.
+// Page schema that repeats a site-wide type is skipped so nothing is printed twice.
+echo json_ld(site_schema_graph()), "\n";
+foreach ((array)($page['schema'] ?? []) as $s) {
+    if (in_array($s['@type'] ?? '', ['Organization', 'WebSite', 'ProfessionalService', 'LocalBusiness'], true)) continue;
+    echo json_ld($s), "\n";
+}
+?>

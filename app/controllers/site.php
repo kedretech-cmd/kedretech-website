@@ -14,28 +14,6 @@ function portfolio_with_covers(string $where = '1=1', array $params = [], string
                  FROM portfolio p WHERE p.is_published = 1 AND $where ORDER BY p.is_featured DESC, p.sort_order, p.id DESC $limit", $params);
 }
 
-function org_schema(): array
-{
-    $sameAs = array_values(array_filter(array_map(fn($s) => $s['url'], social_links())));
-    if ($tg = setting('contact_telegram')) $sameAs[] = 'https://t.me/' . $tg;
-    return [
-        '@context' => 'https://schema.org',
-        '@type' => 'ProfessionalService',
-        '@id' => abs_url('/#organization'),
-        'name' => site_name(),
-        'url' => abs_url('/'),
-        'logo' => abs_url(setting('logo_path', 'assets/img/logo-mark.webp')),
-        'image' => abs_url(setting('og_image', 'assets/img/og-image.jpg')),
-        'description' => setting('seo_description'),
-        'telephone' => '+' . intl_phone(setting('contact_phone')),
-        'email' => setting('contact_email'),
-        'address' => array_filter(['@type' => 'PostalAddress', 'streetAddress' => setting('contact_street') ?: null, 'addressLocality' => 'Addis Ababa', 'addressCountry' => 'ET']),
-        'areaServed' => ['Addis Ababa', 'Ethiopia', 'Worldwide'],
-        'slogan' => setting('site_tagline'),
-        'sameAs' => $sameAs,
-    ];
-}
-
 function site_home(): void
 {
     $services = published_services();
@@ -47,7 +25,7 @@ function site_home(): void
     $posts = rows("SELECT p.title, p.slug, p.excerpt, p.published_at, p.read_minutes, p.featured_image, p.image_alt, p.is_featured, c.name AS category
                    FROM blog_posts p LEFT JOIN blog_categories c ON c.id = p.category_id
                    WHERE p.status = 'published' AND p.published_at <= NOW() ORDER BY p.is_featured DESC, p.published_at DESC, p.id DESC LIMIT 3");
-    $schema = [org_schema()];
+    $schema = [];   // Organization / WebSite / ProfessionalService come from the shared <head>
     if ($faqs) {
         $schema[] = ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => array_map(fn($f) => [
             '@type' => 'Question', 'name' => $f['question'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f['answer']]], $faqs)];
@@ -78,7 +56,7 @@ function site_service(array $p): void
     $others = rows('SELECT slug, title, icon, short_description FROM services WHERE is_published = 1 AND id <> ? ORDER BY sort_order LIMIT 3', [$s['id']]);
     $schema = [[
         '@context' => 'https://schema.org', '@type' => 'Service', 'name' => $s['title'], 'description' => $s['short_description'],
-        'provider' => ['@id' => abs_url('/#organization')], 'areaServed' => 'Ethiopia', 'url' => abs_url('/services/' . $s['slug']),
+        'provider' => ['@id' => abs_url('/') . '#organization'], 'areaServed' => ['@type' => 'Country', 'name' => 'Ethiopia'], 'url' => abs_url('/services/' . $s['slug']),
     ], breadcrumb_schema([['Services', '/services'], [$s['title'], '/services/' . $s['slug']]])];
     render('public/service', compact('s', 'projects', 'others'), 'public', [
         'title' => $s['seo_title'] ?: $s['title'],
@@ -138,7 +116,6 @@ function site_about(): void
         'title' => 'About us',
         'description' => excerpt(setting('about_intro'), 160),
         'canonical' => abs_url('/about'),
-        'schema' => [org_schema()],
     ]);
 }
 
@@ -270,13 +247,25 @@ function site_post(array $p): void
     $moreLinks = post_links($post['links'] ?? '');
     $related = rows("SELECT title, slug, excerpt, published_at, read_minutes, featured_image, image_alt FROM blog_posts WHERE status = 'published' AND published_at <= NOW() AND id <> ?
                      ORDER BY (category_id <=> ?) DESC, published_at DESC LIMIT 3", [$post['id'], $post['category_id']]);
-    $schema = [[
-        '@context' => 'https://schema.org', '@type' => 'BlogPosting', 'headline' => $post['title'], 'description' => $post['excerpt'],
-        'datePublished' => date('c', strtotime((string)$post['published_at'])), 'dateModified' => date('c', strtotime($post['updated_at'])),
-        'mainEntityOfPage' => abs_url('/blog/' . $post['slug']),
+    $org = ['@id' => abs_url('/') . '#organization'];
+    $canonicalPost = abs_url('/blog/' . $post['slug']);
+    $published = (string)($post['published_at'] ?: $post['created_at'] ?? 'now');
+    $schema = [array_filter([
+        '@context' => 'https://schema.org', '@type' => 'BlogPosting',
+        'headline' => $post['title'],
+        'description' => excerpt(($post['seo_description'] ?? '') ?: $post['excerpt'], 300),
         'image' => $post['featured_image'] ? abs_url($post['featured_image']) : abs_url(setting('og_image', 'assets/img/og-image.jpg')),
-        'author' => ['@type' => 'Organization', 'name' => site_name()], 'publisher' => ['@id' => abs_url('/#organization')],
-    ], breadcrumb_schema([['Blog', '/blog'], [$post['title'], '/blog/' . $post['slug']]])];
+        'datePublished' => date('c', strtotime($published)),
+        'dateModified' => date('c', max(strtotime($published), strtotime((string)($post['updated_at'] ?? $published)))),
+        // Full Organization node (not just @id) so validators that read one script block still see it
+        'author' => $org + ['@type' => 'Organization', 'name' => 'KEDRE TECH', 'url' => abs_url('/')],
+        'publisher' => $org + ['@type' => 'Organization', 'name' => 'KEDRE TECH', 'url' => abs_url('/'),
+                               'logo' => ['@type' => 'ImageObject', 'url' => abs_url(setting('logo_path', 'assets/img/logo-mark.webp'))]],
+        'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => $canonicalPost],
+        'url' => $canonicalPost,
+        'inLanguage' => is_amharic($post['title'] . ' ' . $post['content']) ? 'am' : 'en',
+        'articleSection' => $post['category'] ?: null,
+    ], fn($v) => $v !== null && $v !== ''), breadcrumb_schema([['Blog', '/blog'], [$post['title'], '/blog/' . $post['slug']]])];
     render('public/post', compact('post', 'tags', 'related', 'moreLinks'), 'public', [
         'title' => $post['seo_title'] ?: $post['title'],
         'description' => $post['seo_description'] ?: $post['excerpt'],

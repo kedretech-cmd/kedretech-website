@@ -31,5 +31,14 @@ $check('paragraphs(): blank line still splits', substr_count(paragraphs("ህ\n\n
 $check('lines(): ህ/ቅ kept, all line endings work', lines("a\r\nህ\rቅ\nb\n\n") === ['a', 'ህ', 'ቅ', 'b']);
 $check('md(): 15 ህ/ቅ letters render with 0 diamonds', substr_count(md(str_repeat("ህ ቅ ", 7) . "ህ"), "\u{FFFD}") === 0 && mb_substr_count(md(str_repeat("ህ ቅ ", 7) . "ህ"), 'ህ') === 8);
 
+// Ordered lists: one list, numbered 1–5, even when an item contains ህ/ቅ, items are separated by
+// blank lines, or an item wraps onto a second line (used to restart as 1,2,3,4,1).
+$ol = fn(string $h) => [preg_match_all('/<ol[ >]/', $h), preg_match_all('/<li>/', $h)];
+$check('md(): 5-item list with ህ/ቅ stays one <ol>', $ol(md("1. መረጃ ማስገባት\n2. ጊዜ ይቆጥባል\n3. ስህተት ይቀንሳል\n4. ደህንነቱ የተጠበቀ ነው\n5. ቀላል")) === [1, 5]);
+$check('md(): blank lines between items keep one list', $ol(md("1. a\n\n2. b\n\n3. c\n\n4. d\n\n5. e")) === [1, 5]);
+$check('md(): wrapped item keeps one list', $ol(md("1. a\n2. b\n3. c\n4. d\nwrapped\n5. e")) === [1, 5] && strpos(md("1. d\nwrapped"), '<li>d wrapped</li>') !== false);
+$check('md(): list starting at 3 keeps its number', strpos(md("3. c\n4. d"), '<ol start="3">') !== false);
+$check('md(): paragraph after a list closes it', md("1. a\n\nAfter") === "<ol>\n<li>a</li>\n</ol>\n<p>After</p>");
+
 echo "\nRESULT: $ok passed, $fail failed\n";
 exit($fail ? 1 : 0);

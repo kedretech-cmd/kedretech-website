@@ -25,18 +25,27 @@ function md_inline(string $t): string
 
 function md(?string $text): string
 {
+    // Split only on real line endings. PCRE \R without /u also matches byte 0x85 (NEL), which sits
+    // inside ህ (E1 88 85), ቅ (E1 89 85) and other Ethiopic letters and used to cut them in half.
     $lines = preg_split('/\r\n|\r|\n/', str_replace("\t", '    ', (string)$text));
     $html = [];
     $para = [];
-    $list = null; // 'ul' | 'ol'
+    $list = null;    // 'ul' | 'ol' while a list is open
+    $item = null;    // text of the list item being built (can span wrapped lines)
+    $gap = false;    // a blank line was seen since the last list item
     $inCode = false;
     $code = [];
 
     $flushPara = function () use (&$para, &$html) {
         if ($para) { $html[] = '<p>' . md_inline(implode(' ', $para)) . '</p>'; $para = []; }
     };
-    $closeList = function () use (&$list, &$html) {
+    $flushItem = function () use (&$item, &$html) {
+        if ($item !== null) { $html[] = '<li>' . md_inline($item) . '</li>'; $item = null; }
+    };
+    $closeList = function () use (&$list, &$html, &$gap, $flushItem) {
+        $flushItem();
         if ($list) { $html[] = "</$list>"; $list = null; }
+        $gap = false;
     };
 
     foreach ($lines as $line) {
@@ -52,7 +61,11 @@ function md(?string $text): string
         if ($inCode) { $code[] = $line; continue; }
 
         $trim = trim($line);
-        if ($trim === '') { $flushPara(); $closeList(); continue; }
+        if ($trim === '') {
+            $flushPara();
+            if ($list) $gap = true;   // a blank line between items keeps the list (and its numbering) going
+            continue;
+        }
 
         if (preg_match('/^(#{2,4})\s+(.+)$/', $trim, $m)) {
             $flushPara(); $closeList();
@@ -61,13 +74,23 @@ function md(?string $text): string
             $html[] = "<h$lvl id=\"" . e($id) . "\">" . md_inline($m[2]) . "</h$lvl>";
             continue;
         }
-        $type = null;
-        if (preg_match('/^[-*]\s+(.+)$/', $trim, $m)) $type = 'ul';
-        elseif (preg_match('/^\d+[.)]\s+(.+)$/', $trim, $m)) $type = 'ol';
+        $type = null; $num = 1;
+        if (preg_match('/^[-*+]\s+(.+)$/', $trim, $m)) $type = 'ul';
+        elseif (preg_match('/^(\d{1,9})[.)]\s+(.+)$/', $trim, $m)) { $type = 'ol'; $num = (int)$m[1]; $m[1] = $m[2]; }
         if ($type) {
-            $flushPara();
-            if ($list !== $type) { $closeList(); $html[] = "<$type>"; $list = $type; }
-            $html[] = '<li>' . md_inline($m[1]) . '</li>';
+            $flushPara(); $flushItem();
+            if ($list !== $type) {
+                $closeList();
+                // Keep the author's numbering when a list does not start at 1
+                $html[] = $type === 'ol' && $num !== 1 ? '<ol start="' . $num . '">' : "<$type>";
+                $list = $type;
+            }
+            $item = $m[1]; $gap = false;
+            continue;
+        }
+        // A wrapped line right after an item (or an indented line after a blank) belongs to that item
+        if ($list && $item !== null && (!$gap || preg_match('/^\s{2,}\S/', $line))) {
+            $item .= ' ' . $trim; $gap = false;
             continue;
         }
         if (preg_match('/^>\s?(.*)$/', $trim, $m)) {
