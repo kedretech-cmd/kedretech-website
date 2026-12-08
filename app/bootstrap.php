@@ -1,0 +1,64 @@
+<?php
+/* KEDRE TECH — application bootstrap: config, errors, session, helpers. */
+declare(strict_types=1);
+
+define('KT', true);
+define('ROOT', dirname(__DIR__));
+define('APP', __DIR__);
+define('STORAGE', ROOT . '/storage');
+
+$configFile = APP . '/config.php';
+if (!is_file($configFile)) {
+    http_response_code(503);
+    header('Content-Type: text/html; charset=utf-8');
+    echo '<!doctype html><meta charset="utf-8"><title>Setup required</title><body style="font-family:system-ui;max-width:640px;margin:4rem auto;padding:0 1rem;line-height:1.6">'
+       . '<h1>Almost there</h1><p>Copy <code>app/config.example.php</code> to <code>app/config.php</code>, fill in your database details, '
+       . 'import <code>install/schema.sql</code>, then reload this page. Full steps are in <code>docs/INSTALL.md</code>.</p></body>';
+    exit;
+}
+$GLOBALS['CONFIG'] = require $configFile;
+
+function config(string $key, $default = null)
+{
+    $value = $GLOBALS['CONFIG'];
+    foreach (explode('.', $key) as $part) {
+        if (!is_array($value) || !array_key_exists($part, $value)) return $default;
+        $value = $value[$part];
+    }
+    return $value;
+}
+
+date_default_timezone_set((string)config('app.timezone', 'Africa/Addis_Ababa'));
+mb_internal_encoding('UTF-8');
+
+define('IS_DEV', config('app.env') === 'development');
+error_reporting(E_ALL);
+ini_set('display_errors', IS_DEV ? '1' : '0');
+ini_set('log_errors', '1');
+ini_set('error_log', STORAGE . '/logs/php-errors.log');
+
+foreach (['helpers', 'db', 'security', 'auth', 'settings', 'uploads', 'markdown', 'mailer', 'notify', 'orders', 'inquiries', 'migrate', 'view'] as $lib) {
+    require APP . '/lib/' . $lib . '.php';
+}
+
+set_exception_handler(function (Throwable $e) {
+    error_log('[' . date('c') . '] ' . get_class($e) . ': ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
+    if (!headers_sent()) http_response_code(500);
+    if (is_api_request()) {
+        json_response(['ok' => false, 'error' => 'Something went wrong on our side. Please try again.'], 500);
+    }
+    if (IS_DEV) {
+        echo '<pre style="white-space:pre-wrap;padding:1rem">' . e((string)$e) . '</pre>';
+        exit;
+    }
+    try {
+        render('public/error', ['code' => 500, 'title' => 'Something went wrong', 'message' => 'The page could not be loaded. Please try again in a moment.'], 'public', ['title' => 'Error', 'noindex' => true]);
+    } catch (Throwable $inner) {
+        echo 'Something went wrong. Please try again later.';
+    }
+    exit;
+});
+
+run_migrations();
+start_secure_session();
+send_security_headers();

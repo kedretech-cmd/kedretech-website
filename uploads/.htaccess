@@ -1,0 +1,26 @@
+# Public images uploaded in the admin.
+# Kept deliberately simple: some shared hosts (e.g. InfinityFree) reject "Options" lines in sub-folders,
+# which would make every image here fail with a server error.
+
+# Never run or serve scripts, pages or SVG from this folder
+<FilesMatch "\.(php\d?|phtml|phar|pl|py|cgi|sh|asp|aspx|jsp|html?|shtml|svgz?|js|htaccess|htpasswd|ini)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_mime.c>
+    AddType image/webp .webp
+    AddType image/avif .avif
+    AddType image/gif .gif
+    AddType image/bmp .bmp
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set Cache-Control "public, max-age=2592000"
+</IfModule>

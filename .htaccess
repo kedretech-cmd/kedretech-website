@@ -1,0 +1,80 @@
+# KEDRE TECH — Apache rules (works on shared hosting such as InfinityFree, cPanel, Hostinger)
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+AddDefaultCharset UTF-8
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # If the site lives in a sub-folder, set it here, e.g. RewriteBase /kedre/
+    RewriteBase /
+
+    # Force HTTPS (uncomment once SSL is active on your domain)
+    # RewriteCond %{HTTPS} off
+    # RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+    # Send www and the old free address to the main domain
+    # RewriteCond %{HTTP_HOST} ^(www\.kedre\.tech|kedre\.ct\.ws)$ [NC]
+    # RewriteRule ^(.*)$ https://kedre.tech/$1 [R=301,L]
+
+    # Private folders are never served
+    RewriteRule ^(app|storage|install|docs|tests)(/|$) - [F,L]
+    # Old .html pages from the previous site → new clean URLs
+    RewriteRule ^index\.html$ / [R=301,L]
+    RewriteRule ^(about|contact|blog|order)\.html$ /$1 [R=301,L]
+    RewriteRule ^projects\.html$ /portfolio [R=301,L]
+    RewriteRule ^apps\.html$ /portfolio [R=301,L]
+    RewriteRule ^admin(_login)?\.php$ /admin [R=301,L]
+
+    # Real files (CSS, JS, images, fonts) are served directly; everything else goes to index.php
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteCond %{REQUEST_URI} !\.php$
+    RewriteRule ^ - [L]
+    RewriteRule ^ index.php [L,QSA]
+</IfModule>
+
+# Block sensitive file types anywhere
+<FilesMatch "\.(sql|md|log|ini|sh|bak|lock|env|example|dist)$|^(composer\.(json|lock)|\.git.*)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    # Long cache for versioned static files (URLs change when files change)
+    <FilesMatch "\.(css|js|woff2|woff|webp|png|jpg|jpeg|svg|ico)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+</IfModule>
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType text/javascript "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/svg+xml "access plus 1 month"
+</IfModule>
+
+<IfModule mod_brotli.c>
+    AddOutputFilterByType BROTLI_COMPRESS text/html text/css text/plain text/xml application/javascript text/javascript application/json application/xml image/svg+xml
+</IfModule>
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/javascript text/javascript application/json application/xml image/svg+xml
+</IfModule>
+
+AddType font/woff2 .woff2
+AddType image/webp .webp
+AddType image/avif .avif
+AddType text/xsl .xsl
+
+ErrorDocument 403 /index.php

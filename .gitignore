@@ -1,0 +1,10 @@
+app/config.php
+storage/attachments/*
+storage/sessions/*
+storage/logs/*
+storage/cache/*
+!storage/**/.gitkeep
+*.bak-v2.0
+fix-v*.php
+README-v*.txt
+.DS_Store

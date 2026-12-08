@@ -1,0 +1,13 @@
+<div class="kt-admin-head"><div><a class="small text-decoration-none" href="<?= e(url('/admin/users')) ?>"><i class="bi bi-arrow-left" aria-hidden="true"></i> Staff accounts</a><h1 class="mt-1"><?= $edit ? 'Edit ' . e($edit['name']) : 'Add a staff account' ?></h1></div></div>
+<form class="kt-card kt-card-body" style="max-width: 720px" method="post" action="<?= e(url('/admin/users/save')) ?>" data-validate>
+  <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int)($edit['id'] ?? 0) ?>">
+  <div class="row g-3">
+    <div class="col-md-6"><label class="form-label" for="un">Name</label><input class="form-control<?= invalid('name') ?>" id="un" name="name" required value="<?= e(old('name', $edit['name'] ?? '')) ?>"><?= field_error('name') ?></div>
+    <div class="col-md-6"><label class="form-label" for="ue">E-mail</label><input class="form-control<?= invalid('email') ?>" id="ue" type="email" name="email" required autocomplete="off" value="<?= e(old('email', $edit['email'] ?? '')) ?>"><?= field_error('email') ?></div>
+    <div class="col-md-6"><label class="form-label" for="up">Phone</label><input class="form-control" id="up" name="phone" value="<?= e(old('phone', $edit['phone'] ?? '')) ?>"></div>
+    <div class="col-md-6"><label class="form-label" for="ur">Role</label><select class="form-select<?= invalid('role_id') ?>" id="ur" name="role_id" required><?php foreach ($roles as $r): ?><option value="<?= (int)$r['id'] ?>" <?= (int)old('role_id', $edit['role_id'] ?? 0) === (int)$r['id'] ? 'selected' : '' ?>><?= e($r['label']) ?></option><?php endforeach; ?></select><?= field_error('role_id') ?><div class="form-text"><a href="<?= e(url('/admin/roles')) ?>">See what each role can do</a></div></div>
+    <div class="col-md-6"><label class="form-label" for="upw"><?= $edit ? 'New password' : 'Temporary password' ?></label><input class="form-control<?= invalid('password') ?>" id="upw" type="password" name="password" autocomplete="new-password" <?= $edit ? '' : 'required' ?> minlength="8"><?= field_error('password') ?><div class="form-text"><?= $edit ? 'Leave empty to keep the current password.' : 'Share it privately; they can change it under My profile.' ?></div></div>
+    <div class="col-md-6"><label class="form-label" for="us">Status</label><select class="form-select" id="us" name="status"><option value="active">Active</option><option value="suspended" <?= ($edit['status'] ?? '') === 'suspended' ? 'selected' : '' ?>>Suspended</option></select></div>
+  </div>
+  <button class="btn btn-primary mt-4" type="submit"><?= $edit ? 'Save changes' : 'Create account' ?></button>
+</form>
