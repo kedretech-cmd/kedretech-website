@@ -10,8 +10,34 @@ if (!hash_equals('824574e919826703cfd51aecf7d6dfeb3352439785501d01a73168a1653fff
     exit;
 }
 $payload = json_decode(file_get_contents('php://input'), true);
-$posts = $payload['posts'] ?? null;
+$posts = $payload['posts'] ?? [];
 if (!is_array($posts)) { http_response_code(400); echo json_encode(['error' => 'bad json']); exit; }
+
+/* Blog thumbnails are stored in the DB (blog_images) and served by
+   api/media.php, so kedreweb needs no external media host. Payload may carry
+   "images": [{"path": "uploads/blog/x.webp", "data_base64": "..."}]. */
+$imagesStored = 0;
+if (!empty($payload['images']) && is_array($payload['images'])) {
+    q("CREATE TABLE IF NOT EXISTS blog_images (
+        path VARCHAR(255) PRIMARY KEY,
+        mime VARCHAR(64) NOT NULL,
+        data LONGBLOB NOT NULL,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    $mimes = ['webp' => 'image/webp', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg',
+              'png' => 'image/png', 'gif' => 'image/gif', 'svg' => 'image/svg+xml'];
+    foreach ($payload['images'] as $img) {
+        $path = (string)($img['path'] ?? '');
+        if (!preg_match('~^uploads/[A-Za-z0-9/_\-]+\.(webp|jpg|jpeg|png|gif|svg)$~', $path)) continue;
+        $data = base64_decode((string)($img['data_base64'] ?? ''), true);
+        if ($data === false || strlen($data) < 100 || strlen($data) > 5 * 1024 * 1024) continue;
+        $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+        q('INSERT INTO blog_images (path, mime, data) VALUES (?, ?, ?)
+           ON DUPLICATE KEY UPDATE mime = VALUES(mime), data = VALUES(data)',
+          [$path, $mimes[$ext], $data]);
+        $imagesStored++;
+    }
+}
 
 $adminId = val("SELECT u.id FROM users u JOIN roles r ON r.id = u.role_id WHERE r.name = 'admin' LIMIT 1");
 $created = 0; $updated = 0;
@@ -52,4 +78,5 @@ if (!empty($payload['final']) && !empty($payload['slugs'])) {
     $removed = q("DELETE FROM blog_posts WHERE slug NOT IN ($in)", $all)->rowCount();
 }
 echo json_encode(['created' => $created, 'updated' => $updated, 'removed' => $removed,
+                  'images' => $imagesStored,
                   'total' => (int)val('SELECT COUNT(*) FROM blog_posts')]);
