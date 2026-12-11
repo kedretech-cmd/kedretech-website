@@ -3,8 +3,8 @@
   <div class="container">
     <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-4">
       <nav aria-label="Categories">
-        <a class="kt-chip<?= !$filter ? ' active' : '' ?>" href="<?= e(url('/blog')) ?>">All</a>
-        <?php foreach ($categories as $c): ?><a class="kt-chip<?= $filter && ($filter['slug'] ?? '') === $c['slug'] ? ' active' : '' ?>" href="<?= e(url('/blog/category/' . $c['slug'])) ?>"><?= e($c['name']) ?></a>
+        <a class="kt-chip<?= !$filter ? ' active' : '' ?>" href="<?= e(url('/blog')) ?>"<?= !$filter ? ' aria-current="page"' : '' ?>>All</a>
+        <?php foreach ($categories as $c): ?><a class="kt-chip<?= $filter && ($filter['slug'] ?? '') === $c['slug'] ? ' active' : '' ?>" href="<?= e(url('/blog/category/' . $c['slug'])) ?>"<?= $filter && ($filter['slug'] ?? '') === $c['slug'] ? ' aria-current="page"' : '' ?>><?= e($c['name']) ?></a>
 <?php endforeach; ?>
       </nav>
       <form class="d-flex gap-2" role="search" method="get" action="<?= e(url(request_path())) ?>">

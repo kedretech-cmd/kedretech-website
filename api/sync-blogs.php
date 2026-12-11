@@ -9,9 +9,15 @@ if (!hash_equals('824574e919826703cfd51aecf7d6dfeb3352439785501d01a73168a1653fff
     echo json_encode(['error' => 'forbidden']);
     exit;
 }
+if ((int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 16 * 1024 * 1024) {
+    http_response_code(413); echo json_encode(['error' => 'payload too large']); exit;
+}
 $payload = json_decode(file_get_contents('php://input'), true);
+if (!is_array($payload)) { http_response_code(400); echo json_encode(['error' => 'bad json']); exit; }
 $posts = $payload['posts'] ?? [];
-if (!is_array($posts)) { http_response_code(400); echo json_encode(['error' => 'bad json']); exit; }
+if (!is_array($posts) || count($posts) > 10 || (isset($payload['images']) && (!is_array($payload['images']) || count($payload['images']) > 10))) {
+    http_response_code(400); echo json_encode(['error' => 'bad payload']); exit;
+}
 
 /* Blog thumbnails are stored in the DB (blog_images) and served by
    api/media.php, so kedreweb needs no external media host. Payload may carry
@@ -25,10 +31,10 @@ if (!empty($payload['images']) && is_array($payload['images'])) {
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     $mimes = ['webp' => 'image/webp', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg',
-              'png' => 'image/png', 'gif' => 'image/gif', 'svg' => 'image/svg+xml'];
+              'png' => 'image/png', 'gif' => 'image/gif'];
     foreach ($payload['images'] as $img) {
         $path = (string)($img['path'] ?? '');
-        if (!preg_match('~^uploads/[A-Za-z0-9/_\-]+\.(webp|jpg|jpeg|png|gif|svg)$~', $path)) continue;
+        if (!preg_match('~^uploads/[A-Za-z0-9/_\-]+\.(webp|jpg|jpeg|png|gif)$~', $path)) continue;
         $data = base64_decode((string)($img['data_base64'] ?? ''), true);
         if ($data === false || strlen($data) < 100 || strlen($data) > 5 * 1024 * 1024) continue;
         $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
@@ -42,6 +48,17 @@ if (!empty($payload['images']) && is_array($payload['images'])) {
 $adminId = val("SELECT u.id FROM users u JOIN roles r ON r.id = u.role_id WHERE r.name = 'admin' LIMIT 1");
 $created = 0; $updated = 0;
 foreach ($posts as $p) {
+    if (!is_array($p)) continue;
+    foreach (['slug', 'title', 'summary', 'body', 'category', 'category_slug', 'published_at'] as $req) {
+        if (!isset($p[$req]) || !is_string($p[$req]) || $p[$req] === '') continue 2;
+    }
+    if (!preg_match('/^[a-z0-9][a-z0-9-]{0,190}$/', $p['slug'])) continue;
+    $p['image'] = is_string($p['image'] ?? null) && preg_match('~^uploads/[A-Za-z0-9/_\-]+\.(webp|jpg|jpeg|png|gif)$~', $p['image']) ? $p['image'] : null;
+    $p['image_alt'] = is_string($p['image_alt'] ?? null) ? $p['image_alt'] : '';
+    $p['seo_title'] = is_string($p['seo_title'] ?? null) ? $p['seo_title'] : '';
+    $p['seo_description'] = is_string($p['seo_description'] ?? null) ? $p['seo_description'] : '';
+    $p['featured'] = !empty($p['featured']) ? 1 : 0;
+    $p['tags'] = is_array($p['tags'] ?? null) ? array_filter($p['tags'], 'is_string') : [];
     $catId = val('SELECT id FROM blog_categories WHERE slug = ?', [$p['category_slug']]);
     if (!$catId) $catId = db_insert('blog_categories', ['name' => $p['category'], 'slug' => $p['category_slug']]);
     $data = [

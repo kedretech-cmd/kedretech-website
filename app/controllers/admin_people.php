@@ -98,8 +98,8 @@ function admin_people_user_save(): void
 {
     $me = require_staff('users.manage');
     $id = int_input('id');
-    $edit = $id ? row('SELECT u.*, r.name AS role_name FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = ?', [$id]) : null;
-    if ($id && !$edit) abort(404);
+    $edit = $id ? row('SELECT u.*, r.name AS role_name, r.is_staff FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = ?', [$id]) : null;
+    if ($id && (!$edit || (int)$edit['is_staff'] !== 1)) abort(404);
     $roleId = int_input('role_id');
     $role = row('SELECT * FROM roles WHERE id = ? AND is_staff = 1', [$roleId]);
     $d = ['name' => mb_substr((string)input('name'), 0, 120), 'email' => mb_strtolower(trim((string)input('email'))), 'phone' => mb_substr((string)input('phone'), 0, 40) ?: null,

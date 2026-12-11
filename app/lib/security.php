@@ -14,7 +14,7 @@ function start_secure_session(): void
     session_set_cookie_params([
         'lifetime' => 0,
         'path'     => base_path() . '/',
-        'secure'   => is_https(),
+        'secure'   => !IS_DEV || is_https(),
         'httponly' => true,
         'samesite' => 'Lax',
     ]);
@@ -29,7 +29,7 @@ function start_secure_session(): void
     $_SESSION['_last'] = $now;
     if (!isset($_SESSION['_rotated']) || $now - $_SESSION['_rotated'] > 1800) {
         // false keeps the old file briefly so parallel AJAX requests don't lose the session
-        session_regenerate_id(false);
+        session_regenerate_id(true);
         $_SESSION['_rotated'] = $now;
     }
 }
@@ -45,11 +45,17 @@ function send_security_headers(): void
     // Scripts only from this site (no inline scripts anywhere). Maps embed allowed in frames.
     header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self'; frame-src https://www.google.com https://maps.google.com; form-action 'self'; base-uri 'self'; frame-ancestors 'self'; object-src 'none'");
     if (is_https()) header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
+    // Private/account pages must not linger in shared-browser caches after logout.
+    if (preg_match('~^/(admin|account|track|inquiry|login|register|setup|forgot-password|reset-password|files)(/|$)~', request_path())) {
+        header('Cache-Control: no-store');
+    }
 }
 
 /* ---------- CSRF ---------- */
 function csrf_token(): string
 {
+    // Cacheable anonymous pages run without a session (see bootstrap); no token to print there.
+    if (session_status() !== PHP_SESSION_ACTIVE) return '';
     if (empty($_SESSION['_csrf'])) $_SESSION['_csrf'] = bin2hex(random_bytes(32));
     return $_SESSION['_csrf'];
 }

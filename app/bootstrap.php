@@ -20,7 +20,8 @@ if (!is_file($configFile) && getenv('DB_HOST')) {
     /* Vercel / serverless: configuration comes from environment variables. */
     $GLOBALS['CONFIG'] = [
         'app' => [
-            'url' => getenv('APP_URL') ?: 'https://kedreteckweb.vercel.app',
+            'url' => getenv('APP_URL') ?: 'https://kedreweb.vercel.app',
+            'canonical_url' => getenv('CANONICAL_URL') ?: '',
             'env' => getenv('APP_ENV') ?: 'production',
             'timezone' => 'Africa/Addis_Ababa',
             'key' => getenv('APP_KEY') ?: hash('sha256', (string)getenv('DB_PASS')),
@@ -95,5 +96,19 @@ set_exception_handler(function (Throwable $e) {
 });
 
 run_migrations();
-start_secure_session();
+/*
+ * Lazy sessions: anonymous GETs of public pages don't need a session, and starting
+ * one forces Cache-Control: no-store, which made every page view hit PHP + the DB.
+ * A session is started for POSTs, when the visitor already has a session cookie,
+ * and for every non-cacheable path (forms, auth, admin, portal, API, articles).
+ */
+$ktPath = request_path();
+$ktCacheable = in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)
+    && !isset($_COOKIE['kt_session'])
+    && !isset($_GET['q'])
+    && (bool)preg_match('~^(/|/services(/[^/]+)?|/portfolio(/[^/]+)?|/about|/blog|/blog/(category|tag)/[^/]+|/privacy)$~', $ktPath);
+if (!$ktCacheable) start_secure_session();
 send_security_headers();
+if ($ktCacheable && !headers_sent()) {
+    header('Cache-Control: public, max-age=0, s-maxage=300, stale-while-revalidate=86400');
+}

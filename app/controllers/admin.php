@@ -138,7 +138,7 @@ function admin_settings_save(): void
             if (input($key . '_reset')) save_setting($key, $key === 'logo_path' ? 'assets/img/logo-mark.webp' : 'assets/img/og-image.jpg', $tab);
             continue;
         }
-        if (!array_key_exists($key, $_POST)) continue; // never blank a setting that wasn't part of the submitted form
+        if (!array_key_exists($key, $_POST) || !is_string($_POST[$key])) continue; // never blank a setting that wasn't part of the submitted form
         $v = trim((string)$_POST[$key]);
         $v = mb_substr($v, 0, $type === 'text' || $type === 'url' || $type === 'email' ? 300 : 5000);
         if ($type === 'url' && !valid_url($v)) { $errors[$key] = "$label must start with https://"; continue; }
@@ -197,7 +197,7 @@ function csv_download(string $filename, array $header, iterable $rows): never
     fputcsv($out, $header);
     foreach ($rows as $r) {
         // Neutralise spreadsheet formulas in user-supplied text (CSV injection)
-        fputcsv($out, array_map(fn($v) => is_string($v) && preg_match('/^[=+\-@\t\r]/', $v) ? "'" . $v : $v, array_values($r)));
+        fputcsv($out, array_map(fn($v) => is_string($v) && preg_match('/^\s*[=+\-@\t\r]/', $v) ? "'" . $v : $v, array_values($r)));
     }
     fclose($out);
     exit;

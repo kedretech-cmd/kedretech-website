@@ -4,7 +4,7 @@
 // PHP built-in server (local testing): serve real static files directly, but never private folders.
 if (PHP_SAPI === 'cli-server') {
     $p = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-    if (preg_match('~^/(app|storage|install|docs|tests)(/|$)~', $p)) { http_response_code(403); exit('Forbidden'); }
+    if (preg_match('~^/(app|storage|install|docs|tests|\.git)(/|$)~', $p)) { http_response_code(403); exit('Forbidden'); }
     if ($p !== '/' && is_file(__DIR__ . $p) && !str_ends_with($p, '.php')) return false;
 }
 

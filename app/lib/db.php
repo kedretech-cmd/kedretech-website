@@ -16,7 +16,7 @@ function db(): PDO
     /* Managed MySQL (TiDB Cloud etc.) requires TLS. */
     if (!empty($c['ssl']) || (int)($c['port'] ?? 3306) === 4000) {
         $options[PDO::MYSQL_ATTR_SSL_CA] = '/etc/ssl/certs/ca-certificates.crt';
-        $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
+        $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
     }
     $pdo = new PDO($dsn, $c['user'], $c['pass'], $options);
     $offset = (new DateTime('now'))->format('P');

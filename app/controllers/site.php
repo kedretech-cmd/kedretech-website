@@ -21,16 +21,21 @@ function site_home(): void
     $testimonials = rows('SELECT * FROM testimonials WHERE is_published = 1 ORDER BY sort_order, id DESC LIMIT 6');
     $clients = rows('SELECT * FROM client_logos WHERE is_published = 1 ORDER BY sort_order, id LIMIT 12');
     $faqs = rows('SELECT * FROM faqs WHERE is_published = 1 ORDER BY sort_order, id LIMIT 12');
-    // Featured articles first (chosen in Admin → Blog), topped up with the latest ones
+    // Top-of-page featured article: newest Featured post, falling back to the newest published post
+    $featuredPost = row("SELECT p.id, p.title, p.slug, p.excerpt, p.published_at, p.read_minutes, p.featured_image, p.image_alt, p.is_featured, c.name AS category
+                   FROM blog_posts p LEFT JOIN blog_categories c ON c.id = p.category_id
+                   WHERE p.status = 'published' AND p.published_at <= NOW() ORDER BY p.is_featured DESC, p.published_at DESC, p.id DESC LIMIT 1");
+    // "From the blog" below: latest articles, excluding the featured one shown at the top
     $posts = rows("SELECT p.title, p.slug, p.excerpt, p.published_at, p.read_minutes, p.featured_image, p.image_alt, p.is_featured, c.name AS category
                    FROM blog_posts p LEFT JOIN blog_categories c ON c.id = p.category_id
-                   WHERE p.status = 'published' AND p.published_at <= NOW() ORDER BY p.is_featured DESC, p.published_at DESC, p.id DESC LIMIT 3");
+                   WHERE p.status = 'published' AND p.published_at <= NOW() AND p.id <> ? ORDER BY p.published_at DESC, p.id DESC LIMIT 3",
+                   [(int)($featuredPost['id'] ?? 0)]);
     $schema = [];   // Organization / WebSite / ProfessionalService come from the shared <head>
     if ($faqs) {
         $schema[] = ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => array_map(fn($f) => [
             '@type' => 'Question', 'name' => $f['question'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f['answer']]], $faqs)];
     }
-    render('public/home', compact('services', 'projects', 'testimonials', 'clients', 'faqs', 'posts'), 'public', [
+    render('public/home', compact('services', 'projects', 'testimonials', 'clients', 'faqs', 'posts', 'featuredPost'), 'public', [
         'title' => '', 'description' => setting('seo_description'), 'canonical' => abs_url('/'), 'schema' => $schema,
     ]);
 }
@@ -56,7 +61,7 @@ function site_service(array $p): void
     $others = rows('SELECT slug, title, icon, short_description FROM services WHERE is_published = 1 AND id <> ? ORDER BY sort_order LIMIT 3', [$s['id']]);
     $schema = [[
         '@context' => 'https://schema.org', '@type' => 'Service', 'name' => $s['title'], 'description' => $s['short_description'],
-        'provider' => ['@id' => abs_url('/') . '#organization'], 'areaServed' => ['@type' => 'Country', 'name' => 'Ethiopia'], 'url' => abs_url('/services/' . $s['slug']),
+        'provider' => ['@id' => canonical_url('/') . '#organization'], 'areaServed' => ['@type' => 'Country', 'name' => 'Ethiopia'], 'url' => canonical_url('/services/' . $s['slug']),
     ], breadcrumb_schema([['Services', '/services'], [$s['title'], '/services/' . $s['slug']]])];
     render('public/service', compact('s', 'projects', 'others'), 'public', [
         'title' => $s['seo_title'] ?: $s['title'],
@@ -69,8 +74,8 @@ function site_service(array $p): void
 
 function breadcrumb_schema(array $items): array
 {
-    $list = [['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => abs_url('/')]];
-    foreach ($items as $i => [$name, $path]) $list[] = ['@type' => 'ListItem', 'position' => $i + 2, 'name' => $name, 'item' => abs_url($path)];
+    $list = [['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => canonical_url('/')]];
+    foreach ($items as $i => [$name, $path]) $list[] = ['@type' => 'ListItem', 'position' => $i + 2, 'name' => $name, 'item' => canonical_url($path)];
     return ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => $list];
 }
 
@@ -212,8 +217,8 @@ function site_blog(array $p = []): void
     }
     $search = mb_substr(query('q'), 0, 80);
     if ($search !== '') {
-        $where[] = '(p.title LIKE ? OR p.excerpt LIKE ?)';
-        $params[] = '%' . $search . '%'; $params[] = '%' . $search . '%';
+        $where[] = "(p.title LIKE ? ESCAPE '\\' OR p.excerpt LIKE ? ESCAPE '\\')";
+        $params[] = '%' . like_escape($search) . '%'; $params[] = '%' . like_escape($search) . '%';
     }
     $w = implode(' AND ', $where);
     $pg = public_page((int)val("SELECT COUNT(*) FROM blog_posts p WHERE $w", $params), 9, request_path(), array_filter(['q' => $search]));
@@ -223,8 +228,8 @@ function site_blog(array $p = []): void
     render('public/blog', compact('posts', 'categories', 'heading', 'search', 'pg', 'filter'), 'public', [
         'title' => $heading === 'Blog' ? 'Blog' : $heading . ' — Blog',
         'description' => 'Practical articles on web development, mobile apps, design and engineering from the KEDRE TECH team.',
-        'canonical' => abs_url($canon . ($pg['page'] > 1 ? '?page=' . $pg['page'] : '')),
-        'noindex' => $search !== '',
+        'canonical' => abs_url($search !== '' ? '/blog' : $canon . ($pg['page'] > 1 ? '?page=' . $pg['page'] : '')),
+        'noindex' => $search !== '' || str_starts_with($path, '/blog/tag/'),
     ]);
 }
 
@@ -247,8 +252,8 @@ function site_post(array $p): void
     $moreLinks = post_links($post['links'] ?? '');
     $related = rows("SELECT title, slug, excerpt, published_at, read_minutes, featured_image, image_alt FROM blog_posts WHERE status = 'published' AND published_at <= NOW() AND id <> ?
                      ORDER BY (category_id <=> ?) DESC, published_at DESC LIMIT 3", [$post['id'], $post['category_id']]);
-    $org = ['@id' => abs_url('/') . '#organization'];
-    $canonicalPost = abs_url('/blog/' . $post['slug']);
+    $org = ['@id' => canonical_url('/') . '#organization'];
+    $canonicalPost = canonical_url('/blog/' . $post['slug']);
     $published = (string)($post['published_at'] ?: $post['created_at'] ?? 'now');
     $schema = [array_filter([
         '@context' => 'https://schema.org', '@type' => 'BlogPosting',
@@ -258,9 +263,9 @@ function site_post(array $p): void
         'datePublished' => date('c', strtotime($published)),
         'dateModified' => date('c', max(strtotime($published), strtotime((string)($post['updated_at'] ?? $published)))),
         // Full Organization node (not just @id) so validators that read one script block still see it
-        'author' => $org + ['@type' => 'Organization', 'name' => 'KEDRE TECH', 'url' => abs_url('/')],
-        'publisher' => $org + ['@type' => 'Organization', 'name' => 'KEDRE TECH', 'url' => abs_url('/'),
-                               'logo' => ['@type' => 'ImageObject', 'url' => abs_url(setting('logo_path', 'assets/img/logo-mark.webp'))]],
+        'author' => $org + ['@type' => 'Organization', 'name' => 'KEDRE TECH', 'url' => canonical_url('/')],
+        'publisher' => $org + ['@type' => 'Organization', 'name' => 'KEDRE TECH', 'url' => canonical_url('/'),
+                               'logo' => ['@type' => 'ImageObject', 'url' => canonical_url(setting('logo_path', 'assets/img/logo-mark.webp'))]],
         'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => $canonicalPost],
         'url' => $canonicalPost,
         'inLanguage' => is_amharic($post['title'] . ' ' . $post['content']) ? 'am' : 'en',
@@ -272,6 +277,10 @@ function site_post(array $p): void
         'canonical' => abs_url('/blog/' . $post['slug']),
         'image' => $post['featured_image'] ? abs_url($post['featured_image']) : null,
         'type' => 'article',
+        'lang' => is_amharic($post['title'] . ' ' . $post['content']) ? 'am' : 'en',
+        'published' => date('c', strtotime($published)),
+        'modified' => date('c', max(strtotime($published), strtotime((string)($post['updated_at'] ?? $published)))),
+        'section' => $post['category'] ?: null,
         'noindex' => $post['status'] !== 'published',
         'schema' => $schema,
     ]);
@@ -326,11 +335,11 @@ function site_sitemap(): void
     echo '<?xml-stylesheet type="text/xsl" href="' . e(url('assets/sitemap.xsl')) . '"?>' . "\n";
     echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' . "\n";
     foreach ($urls as [$path, $mod, $pri, $images]) {
-        echo '  <url>' . "\n" . '    <loc>' . e(abs_url($path)) . '</loc>' . "\n";
+        echo '  <url>' . "\n" . '    <loc>' . e(canonical_url($path)) . '</loc>' . "\n";
         if ($mod) echo '    <lastmod>' . date('c', strtotime($mod)) . '</lastmod>' . "\n";
         echo '    <priority>' . $pri . '</priority>' . "\n";
         foreach ($images as [$img, $title]) {
-            if ($img) echo '    <image:image><image:loc>' . e(abs_url($img)) . '</image:loc></image:image>' . "\n";
+            if ($img) echo '    <image:image><image:loc>' . e(abs_url($img)) . '</image:loc><image:title>' . e($title) . '</image:title></image:image>' . "\n";
         }
         echo '  </url>' . "\n";
     }
@@ -344,7 +353,7 @@ function site_robots(): void
     $private = ['/admin', '/account', '/track', '/inquiry/', '/order/confirmation', '/api/', '/files/', '/setup', '/login', '/register', '/forgot-password', '/reset-password'];
     echo "User-agent: *\nAllow: /\n";
     foreach ($private as $p) echo 'Disallow: ' . base_path() . $p . "\n";
-    echo "\nSitemap: " . abs_url('/sitemap.xml') . "\n";
+    echo "\nSitemap: " . canonical_url('/sitemap.xml') . "\n";
 }
 
 /**

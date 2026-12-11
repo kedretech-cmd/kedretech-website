@@ -8,7 +8,7 @@ $canonical = $page['canonical'] ?? null;
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title><?= e($title) ?></title>
-<meta name="description" content="<?= e(excerpt($desc, 300)) ?>">
+<meta name="description" content="<?= e(excerpt($desc, 160)) ?>">
 <?php if (!empty($page['noindex'])): ?><meta name="robots" content="noindex, nofollow">
 <?php else: ?><meta name="robots" content="index, follow, max-image-preview:large">
 <?php endif; ?>
@@ -18,14 +18,21 @@ $canonical = $page['canonical'] ?? null;
 <meta property="og:type" content="<?= e($page['type'] ?? 'website') ?>">
 <meta property="og:site_name" content="<?= e(site_name()) ?>">
 <meta property="og:title" content="<?= e($title) ?>">
-<meta property="og:description" content="<?= e(excerpt($desc, 300)) ?>">
+<meta property="og:description" content="<?= e(excerpt($desc, 200)) ?>">
 <meta property="og:image" content="<?= e($image) ?>">
 <meta property="og:image:alt" content="<?= e($page['title'] ?: site_name() . ' — ' . setting('site_tagline')) ?>">
 <meta name="twitter:title" content="<?= e($title) ?>">
 <meta name="twitter:description" content="<?= e(excerpt($desc, 200)) ?>">
 <meta name="twitter:image" content="<?= e($image) ?>">
-<meta property="og:locale" content="en_US">
+<meta property="og:locale" content="<?= ($page['lang'] ?? 'en') === 'am' ? 'am_ET' : 'en_US' ?>">
 <meta name="twitter:card" content="summary_large_image">
+<?php if (($page['type'] ?? '') === 'article'): ?>
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="900">
+<?php if (!empty($page['published'])): ?><meta property="article:published_time" content="<?= e($page['published']) ?>"><?php endif; ?>
+<?php if (!empty($page['modified'])): ?><meta property="article:modified_time" content="<?= e($page['modified']) ?>"><?php endif; ?>
+<?php if (!empty($page['section'])): ?><meta property="article:section" content="<?= e($page['section']) ?>"><?php endif; ?>
+<?php endif; ?>
 <meta name="theme-color" content="#0F2733">
 <?php if (setting('google_verification')): ?><meta name="google-site-verification" content="<?= e(setting('google_verification')) ?>">
 <?php endif; ?>

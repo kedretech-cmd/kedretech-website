@@ -8,17 +8,19 @@ AddDefaultCharset UTF-8
     # If the site lives in a sub-folder, set it here, e.g. RewriteBase /kedre/
     RewriteBase /
 
-    # Force HTTPS (uncomment once SSL is active on your domain)
-    # RewriteCond %{HTTPS} off
-    # RewriteCond %{HTTP:X-Forwarded-Proto} !https
-    # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+    # Force HTTPS (SSL is active on kedre.tech)
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 
-    # Send www and the old free address to the main domain
-    # RewriteCond %{HTTP_HOST} ^(www\.kedre\.tech|kedre\.ct\.ws)$ [NC]
-    # RewriteRule ^(.*)$ https://kedre.tech/$1 [R=301,L]
+    # Send www to the main domain (kedre.ct.ws was removed 2026-12-11)
+    RewriteCond %{HTTP_HOST} ^www\.kedre\.tech$ [NC]
+    RewriteRule ^(.*)$ https://kedre.tech/$1 [R=301,L]
 
     # Private folders are never served
     RewriteRule ^(app|storage|install|docs|tests)(/|$) - [F,L]
+    # Serverless-only endpoints (blog sync/media) must not run on this host
+    RewriteRule ^api/.*\.php$ - [F,L]
     # Old .html pages from the previous site → new clean URLs
     RewriteRule ^index\.html$ / [R=301,L]
     RewriteRule ^(about|contact|blog|order)\.html$ /$1 [R=301,L]
@@ -34,7 +36,7 @@ AddDefaultCharset UTF-8
 </IfModule>
 
 # Block sensitive file types anywhere
-<FilesMatch "\.(sql|md|log|ini|sh|bak|lock|env|example|dist)$|^(composer\.(json|lock)|\.git.*)$">
+<FilesMatch "\.(sql|md|log|ini|sh|bak|lock|env|example|dist|json)$|^(composer\.(json|lock)|\.git.*|\.vercelignore)$">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>
@@ -48,8 +50,13 @@ AddDefaultCharset UTF-8
     Header always set X-Content-Type-Options "nosniff"
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
     # Long cache for versioned static files (URLs change when files change)
-    <FilesMatch "\.(css|js|woff2|woff|webp|png|jpg|jpeg|svg|ico)$">
+    # Versioned by content hash (?v=...) in asset(), so these may cache forever
+    <FilesMatch "\.(css|js|woff2|woff)$">
         Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+    # Unversioned images: one month, so replacing a file in place still refreshes
+    <FilesMatch "\.(webp|png|jpg|jpeg|svg|ico)$">
+        Header set Cache-Control "public, max-age=2592000"
     </FilesMatch>
 </IfModule>
 

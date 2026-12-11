@@ -6,15 +6,15 @@
 
 function md_inline(string $t): string
 {
-    $t = e($t);
+    $t = e(str_replace("\x01", '', $t));
     $codes = [];
     $t = preg_replace_callback('/`([^`]+)`/', function ($m) use (&$codes) {
         $codes[] = '<code>' . $m[1] . '</code>';
         return "\x01" . (count($codes) - 1) . "\x01";
     }, $t);
-    $t = preg_replace_callback('/!\[([^\]]*)\]\(((?:https?:\/\/|\/)[^\s)]+)\)/', fn($m) =>
-        '<img src="' . $m[2] . '" alt="' . $m[1] . '" loading="lazy" class="img-fluid rounded-3">', $t);
-    $t = preg_replace_callback('/\[([^\]]+)\]\(((?:https?:\/\/|\/|#|mailto:)[^\s)]+)\)/', function ($m) {
+    $t = preg_replace_callback('/!\[([^\]]*)\]\(((?:https?:\/\/|\/(?![\/\\]))[^\s)]+)\)/', fn($m) =>
+        '<img src="' . $m[2] . '" alt="' . $m[1] . '" loading="lazy" decoding="async" class="img-fluid rounded-3">', $t);
+    $t = preg_replace_callback('/\[([^\]]+)\]\(((?:https?:\/\/|\/(?![\/\\])|#|mailto:)[^\s)]+)\)/', function ($m) {
         $ext = preg_match('~^https?://~', html_entity_decode($m[2])) ? ' rel="noopener" target="_blank"' : '';
         return '<a href="' . $m[2] . '"' . $ext . '>' . $m[1] . '</a>';
     }, $t);

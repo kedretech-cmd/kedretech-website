@@ -1,6 +1,6 @@
 <?php $u = current_user(); $services = $services ?? null; $navServices = rows('SELECT slug, title FROM services WHERE is_published = 1 ORDER BY sort_order LIMIT 12'); ?>
 <!doctype html>
-<html lang="en">
+<html lang="<?= e($page['lang'] ?? 'en') ?>">
 <head>
 <?php require APP . '/views/partials/head.php'; ?>
 </head>

@@ -18,7 +18,8 @@ function render(string $view, array $data = [], string $layout = 'public', array
         return ob_get_clean();
     })();
     if ($layout === 'none') { echo $content; return; }
-    $page = $meta + ['title' => '', 'description' => '', 'canonical' => null, 'image' => null, 'noindex' => false, 'schema' => []];
+    $page = $meta + ['title' => '', 'description' => '', 'canonical' => null, 'image' => null, 'noindex' => false, 'schema' => [], 'lang' => 'en'];
+    if (!empty($page['canonical'])) $page['canonical'] = canonical_url($page['canonical']);
     (function () use ($layout, $content, $page, $data) {
         extract($data, EXTR_SKIP);
         require APP . '/views/layouts/' . $layout . '.php';
@@ -40,7 +41,9 @@ function partial(string $name, array $data = []): string
 function page_title(string $title): string
 {
     $site = site_name();
-    return $title === '' ? setting('seo_title', $site) : $title . ' | ' . $site;
+    if ($title === '') return setting('seo_title', $site);
+    // Don't append the brand to long SEO titles or ones that already contain it (truncation).
+    return (mb_strlen($title) > 55 || stripos($title, $site) !== false) ? $title : $title . ' | ' . $site;
 }
 
 function icon(string $name, string $class = ''): string
@@ -55,7 +58,7 @@ function icon(string $name, string $class = ''): string
  */
 function site_schema_graph(): array
 {
-    $home  = abs_url('/');
+    $home  = canonical_url('/');
     $org   = $home . '#organization';
     $phone = '+' . intl_phone((string)setting('contact_phone', '0982923434'));
     $email = (string)setting('contact_email', 'kedretech@gmail.com');
@@ -68,11 +71,11 @@ function site_schema_graph(): array
                 '@id' => $org,
                 'name' => 'KEDRE TECH',
                 'url' => $home,
-                'logo' => ['@type' => 'ImageObject', 'url' => abs_url(setting('logo_path', 'assets/img/logo-mark.webp'))],
+                'logo' => ['@type' => 'ImageObject', 'url' => canonical_url(setting('logo_path', 'assets/img/logo-mark.webp'))],
                 'email' => $email,
                 'telephone' => $phone,
                 'address' => $address,
-                'sameAs' => ['https://t.me/kedretech', 'https://www.linkedin.com/in/kedre'],
+                'sameAs' => array_values(array_filter(['https://t.me/kedretech', 'https://www.linkedin.com/in/kedre', setting('social_facebook'), setting('social_instagram'), setting('social_youtube')])),
             ],
             [
                 '@type' => 'WebSite',
@@ -86,7 +89,7 @@ function site_schema_graph(): array
                 '@id' => $home . '#business',
                 'name' => 'KEDRE TECH',
                 'url' => $home,
-                'image' => abs_url(setting('og_image', 'assets/img/og-image.jpg')),
+                'image' => canonical_url(setting('og_image', 'assets/img/og-image.jpg')),
                 'telephone' => $phone,
                 'email' => $email,
                 'address' => $address,
@@ -113,7 +116,7 @@ function is_amharic(string $text): bool
 
 function json_ld(array $data): string
 {
-    return '<script type="application/ld+json">' . json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) . '</script>';
+    return '<script type="application/ld+json">' . json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE) . '</script>';
 }
 
 function pagination_links(array $p): string
@@ -122,7 +125,7 @@ function pagination_links(array $p): string
     $h = '<nav aria-label="Pages" class="mt-4"><ul class="pagination justify-content-center flex-wrap">';
     $h .= '<li class="page-item' . ($p['page'] <= 1 ? ' disabled' : '') . '"><a class="page-link" href="' . e(page_url(max(1, $p['page'] - 1))) . '">Previous</a></li>';
     for ($i = max(1, $p['page'] - 2); $i <= min($p['pages'], $p['page'] + 2); $i++) {
-        $h .= '<li class="page-item' . ($i === $p['page'] ? ' active" aria-current="page' : '') . '"><a class="page-link" href="' . e(page_url($i)) . '">' . $i . '</a></li>';
+        $h .= '<li class="page-item' . ($i === $p['page'] ? ' active' : '') . '"><a class="page-link" href="' . e(page_url($i)) . '"' . ($i === $p['page'] ? ' aria-current="page"' : '') . '>' . $i . '</a></li>';
     }
     $h .= '<li class="page-item' . ($p['page'] >= $p['pages'] ? ' disabled' : '') . '"><a class="page-link" href="' . e(page_url(min($p['pages'], $p['page'] + 1))) . '">Next</a></li>';
     return $h . '</ul></nav>';
@@ -150,7 +153,7 @@ function post_cover(array $p, bool $eager = false): string
 {
     $src = !empty($p['featured_image']) ? $p['featured_image'] : 'assets/img/blog-placeholder.webp';
     $alt = !empty($p['featured_image']) ? ($p['image_alt'] ?: $p['title']) : '';
-    return '<img src="' . e(media($src)) . '" alt="' . e($alt) . '" width="1600" height="900"' . ($eager ? '' : ' loading="lazy"') . '>';
+    return '<img src="' . e(media($src)) . '" alt="' . e($alt) . '" width="1600" height="900"' . ($eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"') . '>';
 }
 
 /** Technology list as readable text: "React Native, TypeScript, Node.js". */

@@ -117,7 +117,7 @@ $errIcon = '<i class="bi bi-exclamation-circle" role="img" aria-label="Error"></
               <div class="col-12">
                 <div class="form-check">
                   <input class="form-check-input<?= invalid('agree') ?>" type="checkbox" id="o-agree" name="agree" value="1" required data-error="o-agree-err" <?= old('agree') ? 'checked' : '' ?>>
-                  <label class="form-check-label" for="o-agree">You may contact me about this order. I’ve read the <a href="<?= e(url('/privacy')) ?>" target="_blank">privacy policy</a>.</label>
+                  <label class="form-check-label" for="o-agree">You may contact me about this order. I’ve read the <a href="<?= e(url('/privacy')) ?>" target="_blank" rel="noopener">privacy policy<span class="visually-hidden"> (opens in a new tab)</span></a>.</label>
                   <div class="kt-field-error" id="o-agree-err"><?= $errIcon ?>Please confirm so we can contact you.</div>
                   <?= field_error('agree') ?>
                 </div>

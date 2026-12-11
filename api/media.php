@@ -5,18 +5,20 @@
    No external media host is involved. */
 
 $p = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
-if (!preg_match('~^/uploads/[A-Za-z0-9/_\-]+\.(webp|jpg|jpeg|png|gif|svg)$~', $p)) {
+if (!preg_match('~^/uploads/[A-Za-z0-9/_\-]+\.(webp|jpg|jpeg|png|gif)$~', $p)) {
     http_response_code(404);
     exit('Not found');
 }
 $types = ['webp' => 'image/webp', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg',
-          'png' => 'image/png', 'gif' => 'image/gif', 'svg' => 'image/svg+xml'];
+          'png' => 'image/png', 'gif' => 'image/gif'];
 $ext = strtolower(pathinfo($p, PATHINFO_EXTENSION));
 
 $local = dirname(__DIR__) . $p;
 if (is_file($local)) {
     header('Content-Type: ' . $types[$ext]);
-    header('Cache-Control: public, max-age=86400');
+    header('Cache-Control: public, max-age=31536000, immutable');
+    header('X-Content-Type-Options: nosniff');
+    header("Content-Security-Policy: default-src 'none'; sandbox");
     header('Content-Length: ' . filesize($local));
     readfile($local);
     exit;
@@ -29,7 +31,7 @@ if (getenv('DB_HOST')) {
         $options = [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION];
         if ($port === 4000) { /* TiDB Cloud requires TLS */
             $options[PDO::MYSQL_ATTR_SSL_CA] = '/etc/ssl/certs/ca-certificates.crt';
-            $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
+            $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
         }
         $pdo = new PDO(
             sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4', getenv('DB_HOST'), $port, getenv('DB_NAME')),
@@ -40,7 +42,9 @@ if (getenv('DB_HOST')) {
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         if ($row) {
             header('Content-Type: ' . $row['mime']);
-            header('Cache-Control: public, max-age=86400');
+            header('Cache-Control: public, max-age=31536000, immutable');
+            header('X-Content-Type-Options: nosniff');
+            header("Content-Security-Policy: default-src 'none'; sandbox");
             header('Content-Length: ' . strlen($row['data']));
             echo $row['data'];
             exit;

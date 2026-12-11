@@ -12,7 +12,7 @@
     </div>
   </header>
   <div class="container py-5" style="max-width: 820px">
-    <?php if ($post['featured_image']): ?><img class="img-fluid rounded-4 border mb-5 w-100" src="<?= e(media($post['featured_image'])) ?>" alt="<?= e($post['image_alt'] ?: '') ?>" fetchpriority="high" width="1600" height="900"><?php endif; ?>
+    <?php if ($post['featured_image']): ?><img class="img-fluid rounded-4 border mb-5 w-100" src="<?= e(media($post['featured_image'])) ?>" alt="<?= e($post['image_alt'] ?: $post['title']) ?>" fetchpriority="high" width="1600" height="900"><?php endif; ?>
     <div class="kt-prose"><?= md($post['content']) ?></div>
     <?php if ($moreLinks): ?>
       <aside class="kt-more-links mt-5" aria-labelledby="more-info-h">

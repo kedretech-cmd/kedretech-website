@@ -46,8 +46,10 @@ function asset(string $path): string
         if (is_file(ROOT . '/' . $min)) $path = $min;
     }
     $file = ROOT . '/' . $path;
-    $v = is_file($file) ? (string)filemtime($file) : '1';
-    return url($path) . '?v=' . $v;
+    // Content hash, not mtime: some hosts normalize file times, which would freeze the version.
+    static $hashes = [];
+    if (!isset($hashes[$path])) $hashes[$path] = is_file($file) ? substr((string)md5_file($file), 0, 10) : '1';
+    return url($path) . '?v=' . $hashes[$path];
 }
 
 /** URL for a stored public upload or bundled image path (relative to the site root). */
@@ -58,11 +60,43 @@ function media(?string $path): string
     return url($path);
 }
 
+/**
+ * Base URL for canonical/OG/schema/sitemap links. The Vercel copy is a mirror of
+ * kedre.tech, so its SEO links consolidate to the main domain instead of competing
+ * with it. Override with config app.canonical_url / env CANONICAL_URL.
+ */
+function canonical_base(): string
+{
+    $base = rtrim((string)config('app.canonical_url', ''), '/');
+    if ($base !== '') return $base;
+    $root = rtrim((string)config('app.url', ''), '/');
+    $host = (string)parse_url($root, PHP_URL_HOST);
+    if ($host !== '' && str_ends_with($host, '.vercel.app')) return 'https://kedre.tech';
+    return $root;
+}
+
+function canonical_url(string $path = '/'): string
+{
+    if (preg_match('~^https?://~i', $path)) {
+        // Rewrite mirror-host absolute URLs onto the canonical host, keep the path.
+        $base = canonical_base();
+        $host = (string)parse_url($path, PHP_URL_HOST);
+        if ($base !== '' && $host !== '' && $host !== parse_url($base, PHP_URL_HOST)) {
+            $p = parse_url($path, PHP_URL_PATH) ?: '/';
+            $q = parse_url($path, PHP_URL_QUERY);
+            return $base . $p . ($q ? '?' . $q : '');
+        }
+        return $path;
+    }
+    $base = canonical_base();
+    return $base !== '' ? $base . '/' . ltrim($path, '/') : abs_url($path);
+}
+
 function is_https(): bool
 {
     return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
         || (($_SERVER['SERVER_PORT'] ?? '') === '443')
-        || (strtolower($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+        || (getenv('VERCEL') && strtolower($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
 }
 
 function request_path(): string
@@ -82,7 +116,7 @@ function is_post(): bool
 function input(string $key, $default = '')
 {
     $v = $_POST[$key] ?? $_GET[$key] ?? $default;
-    return is_string($v) ? trim($v) : $v;
+    return is_string($v) ? trim($v) : $default;
 }
 
 function query(string $key, $default = '')
@@ -127,7 +161,7 @@ function json_response(array $data, int $status = 200): never
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
-    echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
     exit;
 }
 
@@ -199,6 +233,12 @@ function invalid(string $key): string
 }
 
 /* ---------- Validation ---------- */
+/** Escape a user search term for LIKE … ESCAPE '\\' so % and _ match literally. */
+function like_escape(string $term): string
+{
+    return addcslashes($term, '%_\\');
+}
+
 function valid_email(string $email): bool
 {
     return (bool)filter_var($email, FILTER_VALIDATE_EMAIL) && mb_strlen($email) <= 180;
@@ -314,6 +354,13 @@ function intl_phone(string $phone): string
 
 function client_ip(): string
 {
+    // Behind Vercel's proxy REMOTE_ADDR is the platform, not the visitor; the first
+    // X-Forwarded-For hop is the client there. Never trust that header elsewhere
+    // (on shared hosting it is client-spoofable and would break rate limiting).
+    if (getenv('VERCEL')) {
+        $xff = trim(explode(',', (string)($_SERVER['HTTP_X_FORWARDED_FOR'] ?? ''))[0]);
+        if (filter_var($xff, FILTER_VALIDATE_IP)) return $xff;
+    }
     return (string)($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');
 }
 

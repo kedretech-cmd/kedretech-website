@@ -85,6 +85,9 @@ function safe_original_name(string $name): string
 function validate_attachments(array $files): array
 {
     if (count($files) > upload_max_files()) return [[], 'You can attach up to ' . upload_max_files() . ' files at a time.'];
+    if (array_sum(array_map(fn($f) => (int)($f['size'] ?? 0), $files)) > 25 * 1048576) {
+        return [[], 'Attachments together must be 25 MB or smaller.'];
+    }
     $ok = [];
     foreach ($files as $f) {
         $name = safe_original_name((string)$f['name']);
@@ -165,7 +168,8 @@ function save_public_image_file(array $f, string $folder, int $maxWidth = 1600):
     if ($realExt === null) return [null, 'Use an image file: JPG, PNG, WebP, GIF, AVIF or BMP. (HEIC photos from iPhones: export them as JPG first.)', 0, 0];
     if (!isset(IMAGE_TYPES[$ext])) $ext = $realExt;
     $info = @getimagesize($f['tmp_name']);
-    if ($info && ($info[0] < 16 || $info[1] < 16 || $info[0] > 12000 || $info[1] > 12000)) return [null, 'That image is too small or too large (16 – 12000 px).', 0, 0];
+    if (!$info && $realExt !== 'avif') return [null, 'That file does not look like a valid image.', 0, 0];
+    if ($info && ($info[0] < 16 || $info[1] < 16 || $info[0] > 12000 || $info[1] > 12000 || $info[0] * $info[1] > 40000000)) return [null, 'That image is too small or too large (16 – 12000 px, max 40 megapixels).', 0, 0];
 
     $dir = ROOT . '/uploads/' . $folder;
     if (!is_dir($dir)) mkdir($dir, 0755, true);

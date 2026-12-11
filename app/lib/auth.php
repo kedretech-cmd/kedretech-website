@@ -163,6 +163,10 @@ function attempt_login(string $email, string $password): array
     if (!rate_limit('login', 8, 900)) {
         return [false, 'Too many sign-in attempts. Please wait 15 minutes and try again.'];
     }
+    // Per-account bucket too, so distributed guessing can't grind one account down.
+    if (!rate_limit('login-acct-' . hash('sha256', $email), 20, 900)) {
+        return [false, 'Too many sign-in attempts for this account. Please wait 15 minutes and try again.'];
+    }
     $user = row('SELECT u.*, r.is_staff FROM users u JOIN roles r ON r.id = u.role_id WHERE u.email = ?', [$email]);
     // Always run password_verify so response time doesn't reveal whether the e-mail exists
     $hash = $user['password_hash'] ?? '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG';

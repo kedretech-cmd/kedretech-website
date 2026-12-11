@@ -3,7 +3,7 @@
 # which would make every image here fail with a server error.
 
 # Never run or serve scripts, pages or SVG from this folder
-<FilesMatch "\.(php\d?|phtml|phar|pl|py|cgi|sh|asp|aspx|jsp|html?|shtml|svgz?|js|htaccess|htpasswd|ini)$">
+<FilesMatch "(?i)\.(php\d?|phtml|phar|pl|py|cgi|sh|asp|aspx|jsp|html?|shtml|svgz?|js|htaccess|htpasswd|ini)$">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>
