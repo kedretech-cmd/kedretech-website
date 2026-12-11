@@ -649,8 +649,8 @@ main a:not(.btn):not(.kt-chip):not(.stretched-link) { transition: color var(--kt
 .kt-service-hero-img { border-radius: var(--kt-r-lg); border: 1px solid var(--kt-line); width: 100%; height: auto; }
 @media (max-width: 575.98px) { .kt-ui-card .kt-card-media { aspect-ratio: 16 / 7; } .kt-ui-card { --bs-card-spacer-y: 1.1rem; --bs-card-spacer-x: 1.1rem; } }
 
-/* Featured blog post at the top of the home page (right after the header) */
-.kt-featured-post { padding-top: clamp(1.25rem, 1rem + 2vw, 2.5rem); }
+/* Featured blog post on the home page, directly below the hero */
+.kt-featured-post { padding-block: clamp(1.5rem, 1rem + 2vw, 2.5rem); }
 .kt-featured-card { border-radius: var(--kt-r-lg, 1rem); }
 .kt-featured-media { display: block; height: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--kt-mist); }
 .kt-featured-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 400ms var(--kt-ease); }

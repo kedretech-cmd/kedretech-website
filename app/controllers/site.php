@@ -21,11 +21,14 @@ function site_home(): void
     $testimonials = rows('SELECT * FROM testimonials WHERE is_published = 1 ORDER BY sort_order, id DESC LIMIT 6');
     $clients = rows('SELECT * FROM client_logos WHERE is_published = 1 ORDER BY sort_order, id LIMIT 12');
     $faqs = rows('SELECT * FROM faqs WHERE is_published = 1 ORDER BY sort_order, id LIMIT 12');
-    // Top-of-page featured article: newest Featured post, falling back to the newest published post
+    // Featured article under the hero: newest Featured post from the last 24 hours
+    // (the daily evening post rotates it), else newest Featured overall, else newest published
     $featuredPost = row("SELECT p.id, p.title, p.slug, p.excerpt, p.published_at, p.read_minutes, p.featured_image, p.image_alt, p.is_featured, c.name AS category
                    FROM blog_posts p LEFT JOIN blog_categories c ON c.id = p.category_id
-                   WHERE p.status = 'published' AND p.published_at <= NOW() ORDER BY p.is_featured DESC, p.published_at DESC, p.id DESC LIMIT 1");
-    // "From the blog" below: latest articles, excluding the featured one shown at the top
+                   WHERE p.status = 'published' AND p.published_at <= NOW()
+                   ORDER BY (p.is_featured = 1 AND p.published_at >= NOW() - INTERVAL 24 HOUR) DESC,
+                            p.is_featured DESC, p.published_at DESC, p.id DESC LIMIT 1");
+    // "From the blog" below: latest articles, excluding the featured one shown under the hero
     $posts = rows("SELECT p.title, p.slug, p.excerpt, p.published_at, p.read_minutes, p.featured_image, p.image_alt, p.is_featured, c.name AS category
                    FROM blog_posts p LEFT JOIN blog_categories c ON c.id = p.category_id
                    WHERE p.status = 'published' AND p.published_at <= NOW() AND p.id <> ? ORDER BY p.published_at DESC, p.id DESC LIMIT 3",
