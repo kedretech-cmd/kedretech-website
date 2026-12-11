@@ -11,16 +11,20 @@ function md_inline(string $t): string
     $t = preg_replace_callback('/`([^`]+)`/', function ($m) use (&$codes) {
         $codes[] = '<code>' . $m[1] . '</code>';
         return "\x01" . (count($codes) - 1) . "\x01";
-    }, $t);
-    $t = preg_replace_callback('/!\[([^\]]*)\]\(((?:https?:\/\/|\/(?![\/\\]))[^\s)]+)\)/', fn($m) =>
-        '<img src="' . $m[2] . '" alt="' . $m[1] . '" loading="lazy" decoding="async" class="img-fluid rounded-3">', $t);
-    $t = preg_replace_callback('/\[([^\]]+)\]\(((?:https?:\/\/|\/(?![\/\\])|#|mailto:)[^\s)]+)\)/', function ($m) {
+    }, $t) ?? $t;
+    // Note: in single-quoted PHP strings '\\' collapses to '\', so the class below needs
+    // four backslashes to reach PCRE as [/\\]. With two, \] escaped the closing bracket,
+    // the pattern failed to compile, preg_replace_callback returned null and every
+    // article body rendered empty (2026-12-11 regression).
+    $t = preg_replace_callback('/!\[([^\]]*)\]\(((?:https?:\/\/|\/(?![\/\\\\]))[^\s)]+)\)/', fn($m) =>
+        '<img src="' . $m[2] . '" alt="' . $m[1] . '" loading="lazy" decoding="async" class="img-fluid rounded-3">', $t) ?? $t;
+    $t = preg_replace_callback('/\[([^\]]+)\]\(((?:https?:\/\/|\/(?![\/\\\\])|#|mailto:)[^\s)]+)\)/', function ($m) {
         $ext = preg_match('~^https?://~', html_entity_decode($m[2])) ? ' rel="noopener" target="_blank"' : '';
         return '<a href="' . $m[2] . '"' . $ext . '>' . $m[1] . '</a>';
-    }, $t);
-    $t = preg_replace('/\*\*(.+?)\*\*/s', '<strong>$1</strong>', $t);
-    $t = preg_replace('/(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])/s', '<em>$1</em>', $t);
-    return preg_replace_callback("/\x01(\d+)\x01/", fn($m) => $codes[(int)$m[1]], $t);
+    }, $t) ?? $t;
+    $t = preg_replace('/\*\*(.+?)\*\*/s', '<strong>$1</strong>', $t) ?? $t;
+    $t = preg_replace('/(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])/s', '<em>$1</em>', $t) ?? $t;
+    return preg_replace_callback("/\x01(\d+)\x01/", fn($m) => $codes[(int)$m[1]] ?? $m[0], $t) ?? $t;
 }
 
 function md(?string $text): string
