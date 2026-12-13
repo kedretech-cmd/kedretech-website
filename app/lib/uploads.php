@@ -155,6 +155,41 @@ function save_public_image(string $field, string $folder, int $maxWidth = 1600):
     return save_public_image_file($files[0], $folder, $maxWidth);
 }
 
+/**
+ * Stores a public image's bytes at its relative path (uploads/<folder>/<file>).
+ * Writable filesystem (InfinityFree): writes the file, as before.
+ * Read-only filesystem (Vercel): stores the bytes in the blog_images DB table
+ * (same schema api/sync-blogs.php creates; api/media.php serves /uploads/*
+ * from it), so the returned relative path renders unchanged everywhere.
+ */
+function store_public_image_bytes(string $rel, string $bytes, string $mime): bool
+{
+    if ($bytes === '') return false;
+    $dir = ROOT . '/' . dirname($rel);
+    if (!is_dir($dir)) @mkdir($dir, 0755, true);
+    if (is_dir($dir) && is_writable($dir)) {
+        if (@file_put_contents(ROOT . '/' . $rel, $bytes) === strlen($bytes)) {
+            @chmod(ROOT . '/' . $rel, 0644);
+            return true;
+        }
+    }
+    try {
+        q("CREATE TABLE IF NOT EXISTS blog_images (
+            path VARCHAR(255) PRIMARY KEY,
+            mime VARCHAR(64) NOT NULL,
+            data LONGBLOB NOT NULL,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        q('INSERT INTO blog_images (path, mime, data) VALUES (?, ?, ?)
+           ON DUPLICATE KEY UPDATE mime = VALUES(mime), data = VALUES(data)',
+          [$rel, $mime, $bytes]);
+        return true;
+    } catch (Throwable $e) {
+        error_log('store_public_image_bytes DB fallback failed: ' . $e->getMessage());
+        return false;
+    }
+}
+
 function save_public_image_file(array $f, string $folder, int $maxWidth = 1600): array
 {
     if (!preg_match('/^[a-z]+$/', $folder)) throw new InvalidArgumentException('bad folder');
@@ -171,15 +206,12 @@ function save_public_image_file(array $f, string $folder, int $maxWidth = 1600):
     if (!$info && $realExt !== 'avif') return [null, 'That file does not look like a valid image.', 0, 0];
     if ($info && ($info[0] < 16 || $info[1] < 16 || $info[0] > 12000 || $info[1] > 12000 || $info[0] * $info[1] > 40000000)) return [null, 'That image is too small or too large (16 – 12000 px, max 40 megapixels).', 0, 0];
 
-    $dir = ROOT . '/uploads/' . $folder;
-    if (!is_dir($dir)) mkdir($dir, 0755, true);
     $name = date('Ym') . '-' . bin2hex(random_bytes(8));
 
     // Animated GIFs keep their animation (GD would flatten them), after a basic validity check.
     if ($realExt === 'gif' && $info) {
         $rel = "uploads/{$folder}/{$name}.gif";
-        if (!move_uploaded_file($f['tmp_name'], ROOT . '/' . $rel)) return [null, 'The image could not be saved.', 0, 0];
-        @chmod(ROOT . '/' . $rel, 0644);
+        if (!store_public_image_bytes($rel, (string)file_get_contents($f['tmp_name']), 'image/gif')) return [null, 'The image could not be saved.', 0, 0];
         return [$rel, null, (int)$info[0], (int)$info[1]];
     }
     // Re-encode with GD when available: strips metadata/payloads, resizes, saves as WebP (or JPEG/PNG if WebP isn't supported).
@@ -202,26 +234,42 @@ function save_public_image_file(array $f, string $folder, int $maxWidth = 1600):
             imagealphablending($src, false);
             imagesavealpha($src, true);
         }
-        $ok = false;
+        // Encode to bytes first so storage can fall back to the DB on read-only hosts (Vercel).
+        $bytes = '';
+        $rel = '';
+        $outMime = '';
         if (function_exists('imagewebp')) {
-            $rel = "uploads/{$folder}/{$name}.webp";
-            $ok = @imagewebp($src, ROOT . '/' . $rel, 82) && filesize(ROOT . '/' . $rel) > 0;
+            ob_start();
+            $encoded = @imagewebp($src, null, 82);
+            $bytes = (string)ob_get_clean();
+            if ($encoded && $bytes !== '') {
+                $rel = "uploads/{$folder}/{$name}.webp";
+                $outMime = 'image/webp';
+            } else {
+                $bytes = '';
+            }
         }
-        if (!$ok) {
+        if ($bytes === '') {
             // Fallback: PNG keeps transparency, JPEG for photos
             $alpha = in_array($realExt, ['png', 'webp', 'avif'], true); // these may be transparent
-            $rel = "uploads/{$folder}/{$name}." . ($alpha ? 'png' : 'jpg');
-            $ok = $alpha ? @imagepng($src, ROOT . '/' . $rel, 7) : @imagejpeg($src, ROOT . '/' . $rel, 85);
+            ob_start();
+            $encoded = $alpha ? @imagepng($src, null, 7) : @imagejpeg($src, null, 85);
+            $bytes = (string)ob_get_clean();
+            if ($encoded && $bytes !== '') {
+                $rel = "uploads/{$folder}/{$name}." . ($alpha ? 'png' : 'jpg');
+                $outMime = $alpha ? 'image/png' : 'image/jpeg';
+            } else {
+                $bytes = '';
+            }
         }
         imagedestroy($src);
-        if (!$ok) return [null, 'The image could not be saved.', 0, 0];
-        @chmod(ROOT . '/' . $rel, 0644);
+        if ($bytes === '' || !store_public_image_bytes($rel, $bytes, $outMime)) return [null, 'The image could not be saved.', 0, 0];
         return [$rel, null, $w, $h];
     }
     // No GD (or a format GD can't read, e.g. AVIF on older servers): keep the original file after the checks above
-    $rel = "uploads/{$folder}/{$name}." . ($realExt === 'jpeg' || $realExt === 'jfif' ? 'jpg' : $realExt);
-    if (!move_uploaded_file($f['tmp_name'], ROOT . '/' . $rel)) return [null, 'The image could not be saved.', 0, 0];
-    @chmod(ROOT . '/' . $rel, 0644);
+    $keepExt = ($realExt === 'jpeg' || $realExt === 'jfif' ? 'jpg' : $realExt);
+    $rel = "uploads/{$folder}/{$name}." . $keepExt;
+    if (!store_public_image_bytes($rel, (string)file_get_contents($f['tmp_name']), IMAGE_MIME_BY_EXT[$keepExt] ?? $mime)) return [null, 'The image could not be saved.', 0, 0];
     return [$rel, null, (int)($info[0] ?? 0), (int)($info[1] ?? 0)];
 }
 
@@ -230,4 +278,8 @@ function delete_public_file(?string $rel): void
     if (!$rel || !str_starts_with($rel, 'uploads/') || str_contains($rel, '..')) return;
     $p = ROOT . '/' . $rel;
     if (is_file($p)) @unlink($p);
+    // DB-stored copy (read-only hosts); table may not exist on file-based hosts.
+    try {
+        q('DELETE FROM blog_images WHERE path = ?', [$rel]);
+    } catch (Throwable $e) { /* no blog_images table here — nothing stored in DB */ }
 }

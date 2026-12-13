@@ -5,12 +5,13 @@
    No external media host is involved. */
 
 $p = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
-if (!preg_match('~^/uploads/[A-Za-z0-9/_\-]+\.(webp|jpg|jpeg|png|gif)$~', $p)) {
+if (!preg_match('~^/uploads/[A-Za-z0-9/_\-]+\.(webp|jpg|jpeg|png|gif|avif|bmp|ico)$~', $p)) {
     http_response_code(404);
     exit('Not found');
 }
 $types = ['webp' => 'image/webp', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg',
-          'png' => 'image/png', 'gif' => 'image/gif'];
+          'png' => 'image/png', 'gif' => 'image/gif', 'avif' => 'image/avif',
+          'bmp' => 'image/bmp', 'ico' => 'image/x-icon'];
 $ext = strtolower(pathinfo($p, PATHINFO_EXTENSION));
 
 $local = dirname(__DIR__) . $p;
