@@ -19,7 +19,6 @@ $why = pairs(setting('why_items'));
 $process = pairs(setting('process_items'));
 $whyIcons = ['bi-chat-dots', 'bi-geo-alt', 'bi-shield-lock', 'bi-key'];
 $stepIcons = ['bi-send', 'bi-search', 'bi-vector-pen', 'bi-rocket-takeoff'];
-$skills = lines(setting('about_skills'));
 ?>
 
 <section class="kt-hero">
@@ -92,15 +91,6 @@ $skills = lines(setting('about_skills'));
     <h2 id="clients-h" class="h6 text-center text-secondary fw-semibold mb-3">Trusted by</h2>
     <ul class="kt-logos">
       <?php foreach ($clients as $c): ?><li><?php if ($c['website_url']): ?><a href="<?= e($c['website_url']) ?>" target="_blank" rel="noopener"><?php endif; ?><img src="<?= e(media($c['logo_path'])) ?>" alt="<?= e($c['name']) ?>" loading="lazy" width="160" height="64"><?php if ($c['website_url']): ?></a><?php endif; ?></li>
-      <?php endforeach; ?></ul>
-  </div>
-</section>
-<?php elseif ($skills): ?>
-<section class="kt-trust py-4" aria-labelledby="skills-h">
-  <div class="container">
-    <h2 id="skills-h" class="h6 text-center text-secondary fw-semibold mb-3">Skills and expertise</h2>
-    <ul class="kt-trust-list">
-      <?php foreach ($skills as $sk): ?><li><i class="bi bi-check2-circle" aria-hidden="true"></i><?= e($sk) ?></li>
       <?php endforeach; ?></ul>
   </div>
 </section>
