@@ -13,6 +13,15 @@ $errIcon = '<i class="bi bi-exclamation-circle" role="img" aria-label="Error"></
         <form method="post" action="<?= e(url('/order')) ?>" enctype="multipart/form-data" data-validate class="kt-order-simple">
           <?= csrf_field() ?><?= honeypot_field() ?>
 
+          <?php $chosen = null; foreach ($services as $s) if ((string)$s['id'] === $pick) $chosen = $s; ?>
+          <?php if ($chosen && $selected !== ''): ?>
+          <div class="d-flex align-items-center gap-3 p-3 rounded-4 border bg-light mb-1">
+            <span class="fs-3 text-primary"><i class="bi <?= e($chosen['icon']) ?>" aria-hidden="true"></i></span>
+            <div class="flex-grow-1"><small class="text-secondary d-block">You chose</small><strong class="fs-5"><?= e($chosen['title']) ?></strong></div>
+            <a class="btn btn-sm btn-outline-primary" href="<?= e(url('/order')) ?>">Change</a>
+          </div>
+          <input type="hidden" name="service_id" value="<?= (int)$chosen['id'] ?>">
+          <?php else: ?>
           <h2 class="h4 mb-3">What do you need?</h2>
           <div class="kt-service-pick kt-service-pick-grid">
             <?php foreach ($services as $i => $s): ?>
@@ -23,6 +32,7 @@ $errIcon = '<i class="bi bi-exclamation-circle" role="img" aria-label="Error"></
             <?php endforeach; ?>
           </div>
           <?php if (isset($err['service_id'])): ?><div class="text-danger small mt-2"><?= $errIcon . e($err['service_id']) ?></div><?php endif; ?>
+          <?php endif; ?>
 
           <div class="mt-4">
             <label class="form-label fw-semibold" for="o-desc">Tell us about it</label>
