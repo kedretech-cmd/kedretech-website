@@ -220,7 +220,7 @@ function site_blog(array $p = []): void
     }
     $search = mb_substr(query('q'), 0, 80);
     if ($search !== '') {
-        $where[] = "(p.title LIKE ? ESCAPE '\\' OR p.excerpt LIKE ? ESCAPE '\\')";
+        $where[] = "(p.title LIKE ? OR p.excerpt LIKE ?)";
         $params[] = '%' . like_escape($search) . '%'; $params[] = '%' . like_escape($search) . '%';
     }
     $w = implode(' AND ', $where);
