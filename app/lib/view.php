@@ -144,7 +144,7 @@ function project_cover(array $p, string $class = '', bool $eager = false): strin
 {
     $src = !empty($p['cover']) ? $p['cover'] : 'assets/img/project-placeholder.webp';
     $alt = !empty($p['cover_alt']) ? $p['cover_alt'] : $p['title'] . ' — project preview';
-    return '<img src="' . e(media($src)) . '" alt="' . e($alt) . '" class="' . e($class) . '"'
+    return '<img src="' . e(media($src) . '?v=20261214') . '" alt="' . e($alt) . '" class="' . e($class) . '"'
         . ($eager ? ' fetchpriority="high"' : ' loading="lazy"') . ' width="1200" height="840">';
 }
 
