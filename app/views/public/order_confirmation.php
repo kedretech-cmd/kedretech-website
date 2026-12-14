@@ -22,9 +22,14 @@
       <div class="kt-panel kt-panel-tint mb-4">
         <h2 class="h5">Save your private tracking link</h2>
         <p class="small text-secondary">Use it to check progress and message us from any device. Anyone with this link can view the order, so keep it private.<?= config('mail.driver') !== 'none' ? ' We also e-mailed it to you.' : '' ?></p>
-        <div class="input-group">
+        <div class="input-group mb-3">
           <input class="form-control" id="trackUrl" value="<?= e($trackUrl) ?>" readonly aria-label="Private tracking link">
           <button class="btn btn-outline-primary" type="button" data-copy="trackUrl"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button>
+        </div>
+        <p class="small fw-semibold mb-2">Save it to yourself so you never lose it:</p>
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-success flex-grow-1" target="_blank" rel="noopener" href="https://wa.me/?text=<?= e(rawurlencode('My KEDRE TECH order ' . $order['order_number'] . ' — track and chat here: ' . $trackUrl)) ?>"><i class="bi bi-whatsapp me-1" aria-hidden="true"></i>Save on WhatsApp</a>
+          <a class="btn btn-primary flex-grow-1" target="_blank" rel="noopener" href="https://t.me/share/url?url=<?= e(rawurlencode($trackUrl)) ?>&text=<?= e(rawurlencode('My KEDRE TECH order ' . $order['order_number'])) ?>"><i class="bi bi-telegram me-1" aria-hidden="true"></i>Save on Telegram</a>
         </div>
       </div>
       <div class="d-flex flex-wrap gap-2 justify-content-center">
