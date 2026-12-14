@@ -167,11 +167,8 @@ function tech_list(?string $csv, int $limit = 0): string
 /** Service picture: the image uploaded in the admin, else the built-in illustration for the slug, else a branded default. */
 function service_visual(array $s, string $class = '', bool $eager = false): string
 {
-    $src = !empty($s['image_path']) ? $s['image_path'] : null;
-    if (!$src) {
-        $file = 'assets/img/services/' . preg_replace('/[^a-z0-9-]/', '', (string)($s['slug'] ?? '')) . '.webp';
-        $src = is_file(ROOT . '/' . $file) ? $file : 'assets/img/services/default.webp';
-    }
-    return '<img src="' . e(media($src)) . '" alt="Illustration for ' . e($s['title'] ?? 'this service') . '" class="' . e($class) . '" width="800" height="500"'
+    $slug = preg_replace('/[^a-z0-9-]/', '', (string)($s['slug'] ?? ''));
+    $src = 'uploads/services/' . $slug . '.webp';
+    return '<img src="' . e(media($src) . '?v=20261214') . '" alt="Illustration for ' . e($s['title'] ?? 'this service') . '" class="' . e($class) . '" width="1200" height="750"'
         . ($eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"') . '>';
 }
