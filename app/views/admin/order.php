@@ -10,6 +10,11 @@
 
 <div class="row g-3">
   <div class="col-xxl-7 col-xl-7">
+    <div class="kt-card mb-3">
+      <div class="kt-card-head"><h2>What the customer asked</h2></div>
+      <div class="kt-card-body"><div style="white-space:pre-wrap"><?= e($o['description']) ?></div>
+      <p class="small text-secondary mt-2 mb-0"><?= e($o['customer_name']) ?> · <?= e($o['customer_phone']) ?><?= $o['customer_email'] ? ' · ' . e($o['customer_email']) : '' ?> · Budget: <?= e($o['budget_range']) ?></p></div>
+    </div>
     <?php if (can('messages.manage')): ?>
       <?= partial('chat', ['order' => $o, 'role' => 'staff']) ?>
     <?php else: ?>

@@ -95,6 +95,7 @@ function ordering_submit(): void
             }
             record_status_change($id, null, 'pending', 'Order received', null);
             $conv = db_insert('conversations', ['order_id' => $id, 'last_message_at' => date('Y-m-d H:i:s')]);
+            db_insert('messages', ['conversation_id' => $conv, 'sender_type' => 'customer', 'sender_id' => $isCustomer ? $u['id'] : null, 'body' => $d['description']]);
             db_insert('messages', ['conversation_id' => $conv, 'sender_type' => 'system',
                 'body' => "Thanks for your order! We'll review “{$d['project_title']}” and reply here, usually within one working day. You can send messages and files here at any time."]);
             return $id;
