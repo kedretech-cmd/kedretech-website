@@ -36,12 +36,12 @@ function ordering_submit(): void
     $service = $d['service_id'] ? row('SELECT id, title FROM services WHERE id = ? AND is_published = 1', [$d['service_id']]) : null;
     if (!$service) $err['service_id'] = 'Choose the service you need.';
     if (mb_strlen($d['customer_name']) < 2) $err['customer_name'] = 'Enter your full name.';
-    if (!valid_email($d['customer_email'])) $err['customer_email'] = 'Enter an e-mail address in the format you@example.com.';
+    if ($d['customer_email'] !== '' && !valid_email($d['customer_email'])) $err['customer_email'] = 'Enter an e-mail address in the format you@example.com.';
     if (!valid_phone($d['customer_phone'])) $err['customer_phone'] = 'Enter a phone number using digits, for example 0912345678.';
     if (!valid_telegram($d['customer_telegram'])) $err['customer_telegram'] = 'Telegram usernames are 4–32 letters, numbers or underscores.';
-    if (mb_strlen($d['project_title']) < 3) $err['project_title'] = 'Give your project a short title.';
-    if (mb_strlen($d['description']) < 20) $err['description'] = 'Describe the project in at least a couple of sentences (20+ characters).';
-    if (!in_array($d['budget_range'], budget_options(), true)) $err['budget_range'] = 'Choose a budget range.';
+    if (mb_strlen($d['project_title']) < 3) $d['project_title'] = $service ? $service['title'] . ' project' : 'New project';
+    if (mb_strlen($d['description']) < 10) $err['description'] = 'Tell us in at least one short sentence.';
+    if (!in_array($d['budget_range'], budget_options(), true)) $d['budget_range'] = 'Not sure yet';
     if ($d['deadline'] !== '') {
         $dt = DateTime::createFromFormat('Y-m-d', $d['deadline']);
         if (!$dt || $dt->format('Y-m-d') !== $d['deadline']) $err['deadline'] = 'Enter a valid date.';
@@ -112,7 +112,7 @@ function ordering_submit(): void
     telegram_alert("🆕 <b>New order {$number}</b>\n" . e($service['title']) . ' — ' . e($d['project_title']) . "\n" . e($d['customer_name']) . ' · ' . e($d['customer_phone'])
         . "\nBudget: " . e($d['budget_range']) . "\n" . abs_url('/admin/orders/' . $orderId));
     mail_owner('New order ' . $number . ': ' . $d['project_title'], "{$d['customer_name']} ({$d['customer_email']}, {$d['customer_phone']}) ordered {$service['title']}.\n\nBudget: {$d['budget_range']}\n\n{$d['description']}", abs_url('/admin/orders/' . $orderId));
-    mail_later($d['customer_email'], "We received your order {$number}",
+    if ($d['customer_email'] !== '') mail_later($d['customer_email'], "We received your order {$number}",
         "Hello {$d['customer_name']},\n\nThank you for choosing " . site_name() . ". Your order “{$d['project_title']}” ({$service['title']}) has been received.\n\nOrder number: {$number}\n\nUse the private link below to follow the progress and message us. Keep it safe — anyone with the link can view this order.",
         $isCustomer ? abs_url('/account/orders/' . $number) : $trackUrl, 'Track your order');
 

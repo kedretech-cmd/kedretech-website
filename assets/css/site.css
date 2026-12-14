@@ -687,3 +687,11 @@ body { background: linear-gradient(180deg, #F4FAFC 0, #fff 420px); }
 .kt-node-float { box-shadow: 0 10px 26px -12px rgba(15,94,122,.45); }
 ::selection { background: #BFE6F2; }
 @media (prefers-reduced-motion: reduce) { .btn-primary, .kt-ui-card { transition: none; } }
+
+/* Simple order form (2026-12-14) */
+.kt-service-pick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.kt-service-pick-grid label { height: 100%; border-radius: 14px; font-weight: 600; transition: all .2s var(--kt-ease); }
+.kt-service-pick-grid input:checked + label { box-shadow: 0 10px 24px -12px rgba(15,94,122,.5); }
+.kt-order-more summary { cursor: pointer; font-weight: 600; color: var(--kt-blue-deep); padding: .6rem 0; }
+.kt-order-simple .form-control-lg { border-radius: 14px; }
+@media (max-width: 575.98px) { .kt-service-pick-grid { grid-template-columns: 1fr 1fr; } .kt-service-pick-grid label { font-size: .92rem; padding: .8rem .7rem; } }
