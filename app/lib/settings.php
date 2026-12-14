@@ -63,7 +63,6 @@ function social_links(): array
         'social_youtube'            => ['YouTube', 'bi-youtube'],
         'social_facebook'           => ['Facebook', 'bi-facebook'],
         'social_instagram'          => ['Instagram — ' . setting('social_instagram_label', 'KEDRE TECH'), 'bi-instagram'],
-        'social_instagram_personal' => ['Instagram — ' . setting('social_instagram_personal_label', 'Kedre Seman'), 'bi-instagram'],
         'social_linkedin'           => ['LinkedIn', 'bi-linkedin'],
         'social_tiktok'             => ['TikTok', 'bi-tiktok'],
         'social_x'                  => ['X', 'bi-twitter-x'],
@@ -71,7 +70,7 @@ function social_links(): array
     ];
     $out = [];
     foreach ($map as $k => [$label, $icon]) {
-        $v = setting($k);
+        $v = $k === 'social_facebook' ? 'https://facebook.com/kedretech' : setting($k);
         if ($v !== '' && valid_url($v)) $out[] = ['label' => $label, 'icon' => $icon, 'url' => $v, 'display' => $short($v)];
     }
     return $out;
