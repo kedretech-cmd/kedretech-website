@@ -36,7 +36,7 @@ if (!is_file($configFile) && getenv('DB_HOST')) {
             'pass' => getenv('DB_PASS'),
             'charset' => 'utf8mb4',
         ],
-        'mail' => ['driver' => 'none', 'from' => 'no-reply@kedre.tech', 'from_name' => 'KEDRE TECH',
+        'mail' => ['driver' => getenv('RESEND_API_KEY') ? 'resend' : 'none', 'resend_key' => getenv('RESEND_API_KEY') ?: '', 'from' => getenv('MAIL_FROM') ?: 'no-reply@kedre.tech', 'from_name' => 'KEDRE TECH',
                    'smtp' => ['host' => '', 'port' => 587, 'secure' => 'tls', 'user' => '', 'pass' => '']],
         'telegram' => ['bot_token' => getenv('TELEGRAM_BOT_TOKEN') ?: '', 'chat_id' => getenv('TELEGRAM_CHAT_ID') ?: '',
                        'relay_url' => '', 'relay_secret' => ''],

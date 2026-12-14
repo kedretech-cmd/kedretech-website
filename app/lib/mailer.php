@@ -36,6 +36,20 @@ function send_mail(string $to, string $subject, string $text, ?string $actionUrl
         if ($driver === 'mail') {
             return @mail($to, mime_header($subject), $body, implode("\r\n", $headers), '-f' . $from);
         }
+        if ($driver === 'resend') {
+            $key = (string)config('mail.resend_key', '');
+            if ($key === '' || !function_exists('curl_init')) return false;
+            $ch = curl_init('https://api.resend.com/emails');
+            curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10,
+                CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $key, 'Content-Type: application/json'],
+                CURLOPT_POSTFIELDS => json_encode(['from' => $fromName . ' <' . $from . '>', 'to' => [$to],
+                    'subject' => $subject, 'text' => $plain, 'html' => $html])]);
+            curl_exec($ch);
+            $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+            if ($code >= 300) error_log("resend mail failed: $code");
+            return $code >= 200 && $code < 300;
+        }
         if ($driver === 'smtp') {
             return smtp_send($from, $to, array_merge(['To: ' . $to, 'Subject: ' . mime_header($subject)], $headers), $body);
         }
