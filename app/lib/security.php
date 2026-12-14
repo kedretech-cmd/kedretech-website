@@ -8,8 +8,22 @@ function start_secure_session(): void
     ini_set('session.use_only_cookies', '1');
     ini_set('session.cookie_httponly', '1');
     ini_set('session.gc_maxlifetime', '7200');
-    $sessDir = STORAGE . '/sessions';
-    if (is_dir($sessDir) && is_writable($sessDir)) session_save_path($sessDir);
+    // DB-backed sessions: Vercel instances don't share /tmp, so file sessions
+    // vanish between requests (admin chat "Reconnecting", logouts).
+    try {
+        q('CREATE TABLE IF NOT EXISTS kt_sessions (id VARCHAR(128) PRIMARY KEY, data MEDIUMTEXT NOT NULL, updated_at INT NOT NULL)');
+        session_set_save_handler(
+            fn() => true,
+            fn() => true,
+            fn($id) => (string)(val('SELECT data FROM kt_sessions WHERE id = ?', [$id]) ?? ''),
+            function ($id, $data) { q('INSERT INTO kt_sessions (id, data, updated_at) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE data = VALUES(data), updated_at = VALUES(updated_at)', [$id, $data, time()]); return true; },
+            function ($id) { q('DELETE FROM kt_sessions WHERE id = ?', [$id]); return true; },
+            function ($max) { q('DELETE FROM kt_sessions WHERE updated_at < ?', [time() - $max]); return true; }
+        );
+    } catch (Throwable $e) {
+        $sessDir = STORAGE . '/sessions';
+        if (is_dir($sessDir) && is_writable($sessDir)) session_save_path($sessDir);
+    }
     session_name('kt_session');
     session_set_cookie_params([
         'lifetime' => 0,
