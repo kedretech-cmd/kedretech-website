@@ -6,7 +6,16 @@
 
 $p = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 if (!preg_match('~^/uploads/[A-Za-z0-9/_\-]+\.(webp|jpg|jpeg|png|gif|avif|bmp|ico)$~', $p)) {
-    http_response_code(404);
+    if (is_file($local)) {
+    header('Content-Type: ' . $types[$ext]);
+    header('Cache-Control: public, max-age=31536000, immutable');
+    header('X-Content-Type-Options: nosniff');
+    header("Content-Security-Policy: default-src 'none'; sandbox");
+    header('Content-Length: ' . filesize($local));
+    readfile($local);
+    exit;
+}
+http_response_code(404);
     exit('Not found');
 }
 $types = ['webp' => 'image/webp', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg',
@@ -15,7 +24,8 @@ $types = ['webp' => 'image/webp', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg',
 $ext = strtolower(pathinfo($p, PATHINFO_EXTENSION));
 
 $local = dirname(__DIR__) . $p;
-if (is_file($local)) {
+/* DB first so replaced images (e.g. new portfolio thumbnails) win over repo copies. */
+if (false && is_file($local)) {
     header('Content-Type: ' . $types[$ext]);
     header('Cache-Control: public, max-age=31536000, immutable');
     header('X-Content-Type-Options: nosniff');
