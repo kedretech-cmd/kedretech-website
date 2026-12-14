@@ -5,7 +5,7 @@
       <div class="col-lg-8">
         <?php if ($images): ?>
           <div class="kt-gallery mb-4" data-gallery>
-            <img data-gallery-main src="<?= e(media($images[0]['image_path'])) ?>" alt="<?= e($images[0]['alt_text'] ?: $project['title']) ?>" fetchpriority="high" width="<?= (int)($images[0]['width'] ?: 1600) ?>" height="<?= (int)($images[0]['height'] ?: 1000) ?>" class="mb-2">
+            <img data-gallery-main src="<?= e(media($images[0]['image_path']) . '?v=20261214') ?>" alt="<?= e($images[0]['alt_text'] ?: $project['title']) ?>" fetchpriority="high" width="<?= (int)($images[0]['width'] ?: 1600) ?>" height="<?= (int)($images[0]['height'] ?: 1000) ?>" class="mb-2">
             <?php if (count($images) > 1): ?>
             <div class="kt-gallery-thumbs">
               <?php foreach ($images as $i => $img): ?>

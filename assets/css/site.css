@@ -452,7 +452,7 @@ a.kt-chip:hover, .kt-chip.active { background: var(--kt-ink); color: #fff; borde
 .alert { border-radius: var(--kt-r-sm); }
 
 /* ---------- Gallery ---------- */
-.kt-gallery img { width: 100%; border-radius: var(--kt-r-md); border: 1px solid var(--kt-line); }
+.kt-gallery > img { width: 100%; height: auto; aspect-ratio: 10 / 7; object-fit: cover; display: block; border-radius: var(--kt-r-md); border: 1px solid var(--kt-line); }
 .kt-gallery-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: .5rem; }
 .kt-gallery-thumbs button { padding: 0; border: 2px solid transparent; border-radius: 10px; overflow: hidden; background: none; aspect-ratio: 4 / 3; }
 .kt-gallery-thumbs button[aria-current="true"] { border-color: var(--kt-blue); }
