@@ -54,10 +54,18 @@ function send_security_headers(): void
 /* ---------- CSRF ---------- */
 function csrf_token(): string
 {
-    // Cacheable anonymous pages run without a session (see bootstrap); no token to print there.
-    if (session_status() !== PHP_SESSION_ACTIVE) return '';
-    if (empty($_SESSION['_csrf'])) $_SESSION['_csrf'] = bin2hex(random_bytes(32));
-    return $_SESSION['_csrf'];
+    // Stateless signed token (sessions live in /tmp per Vercel instance, so a
+    // session-bound token breaks when the POST lands on another instance).
+    $bucket = intdiv(time(), 7200);
+    return $bucket . '.' . hash_hmac('sha256', 'kt-csrf|' . $bucket, (string)config('app.key', 'kedre'));
+}
+
+function csrf_valid(string $sent): bool
+{
+    if (!preg_match('/^(\d+)\.([a-f0-9]{64})$/', $sent, $m)) return false;
+    $bucket = (int)$m[1];
+    if (abs(intdiv(time(), 7200) - $bucket) > 1) return false;
+    return hash_equals(hash_hmac('sha256', 'kt-csrf|' . $bucket, (string)config('app.key', 'kedre')), $m[2]);
 }
 
 function csrf_field(): string
@@ -68,7 +76,7 @@ function csrf_field(): string
 function verify_csrf(): void
 {
     $sent = $_POST['_csrf'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
-    if (!is_string($sent) || empty($_SESSION['_csrf']) || !hash_equals($_SESSION['_csrf'], $sent)) {
+    if (!is_string($sent) || !csrf_valid($sent)) {
         if (is_api_request()) json_response(['ok' => false, 'error' => 'Your session expired. Reload the page and try again.'], 419);
         http_response_code(419);
         flash('danger', 'Your session expired. Please try again.');
