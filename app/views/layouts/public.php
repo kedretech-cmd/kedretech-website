@@ -103,6 +103,7 @@
     </div>
     <div class="kt-footer-bottom d-flex flex-column flex-md-row justify-content-between gap-2">
       <span>© <?= date('Y') ?> <?= e(site_name()) ?>. All rights reserved.</span>
+      <span><a href="https://kedre.tech">kedre.tech</a> | <a href="https://kedre.pro.et" target="_blank" rel="noopener">kedre.pro.et</a> | <a href="https://t.me/kedres" target="_blank" rel="noopener">@kedres</a></span>
       <span>Addis Ababa, Ethiopia</span>
     </div>
   </div>
