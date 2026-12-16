@@ -186,10 +186,22 @@ function account_setup(): void
 
 function account_google(): void
 {
+    $xhr = ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest';
+    $fail = function (string $msg, int $code) use ($xhr): never {
+        if ($xhr) json_response(['ok' => false, 'error' => $msg], $code);
+        flash('danger', $msg);
+        redirect('/login');
+    };
+    // CSRF: fetch mode sends our signed _csrf; Google redirect mode sends
+    // g_csrf_token which must match the cookie Google set (double-submit).
+    $g = (string)($_POST['g_csrf_token'] ?? '');
+    $csrfOk = csrf_valid((string)($_POST['_csrf'] ?? ''))
+        || ($g !== '' && hash_equals((string)($_COOKIE['g_csrf_token'] ?? ''), $g));
+    if (!$csrfOk) $fail('Your session expired. Reload the page and try again.', 419);
     $clientId = (string)config('google.client_id', '');
     $credential = (string)($_POST['credential'] ?? '');
     if ($clientId === '' || $credential === '' || !rate_limit('google-login', 20, 900)) {
-        json_response(['ok' => false, 'error' => 'Google sign-in is not available right now.'], 400);
+        $fail('Google sign-in is not available right now.', 400);
     }
     $ctx = stream_context_create(['http' => ['timeout' => 10, 'ignore_errors' => true]]);
     $raw = @file_get_contents('https://oauth2.googleapis.com/tokeninfo?id_token=' . urlencode($credential), false, $ctx);
@@ -200,7 +212,7 @@ function account_google(): void
         && (int)($info['exp'] ?? 0) > time()
         && (($info['email_verified'] ?? '') === 'true' || ($info['email_verified'] ?? false) === true)
         && valid_email(mb_strtolower((string)($info['email'] ?? '')));
-    if (!$valid) json_response(['ok' => false, 'error' => 'Google sign-in could not be verified. Try again.'], 401);
+    if (!$valid) $fail('Google sign-in could not be verified. Try again.', 401);
     $email = mb_strtolower((string)$info['email']);
     $name = mb_substr(trim((string)($info['name'] ?? '')), 0, 120) ?: explode('@', $email)[0];
     $user = row('SELECT u.*, r.is_staff FROM users u JOIN roles r ON r.id = u.role_id WHERE u.email = ?', [$email]);
@@ -213,7 +225,10 @@ function account_google(): void
         $guest = $_SESSION['guest_orders'] ?? [];
         if ($guest) q('UPDATE orders SET user_id = ? WHERE user_id IS NULL AND id IN (' . in_list($guest) . ')', array_merge([$id], $guest));
     }
-    if ($user['status'] !== 'active') json_response(['ok' => false, 'error' => 'This account is suspended. Please contact us.'], 403);
+    if ($user['status'] !== 'active') $fail('This account is suspended. Please contact us.', 403);
     login_user($user);
-    json_response(['ok' => true, 'redirect' => url((int)$user['is_staff'] === 1 ? '/admin' : '/account')]);
+    $to = (int)$user['is_staff'] === 1 ? '/admin' : '/account';
+    if ($xhr) json_response(['ok' => true, 'redirect' => url($to)]);
+    flash('success', 'Welcome, ' . $user['name'] . '!');
+    redirect($to);
 }

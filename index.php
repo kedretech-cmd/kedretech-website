@@ -156,7 +156,7 @@ foreach ($routes as [$m, $pattern, $handler]) {
     $params = array_filter($match, 'is_string', ARRAY_FILTER_USE_KEY);
     [$file, $fn] = explode('@', $handler);
     require_once APP . '/controllers/' . $file . '.php';
-    if ($method === 'POST') verify_csrf();
+    if ($method === 'POST' && $path !== '/auth/google') verify_csrf(); // Google redirect POST carries g_csrf_token, checked in handler
     call_user_func($file . '_' . $fn, $params);
     exit;
 }

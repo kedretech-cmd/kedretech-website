@@ -57,7 +57,7 @@ function send_security_headers(): void
     header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()');
     header('Cross-Origin-Opener-Policy: same-origin-allow-popups');
     // Scripts only from this site (no inline scripts anywhere). Maps embed allowed in frames.
-    header("Content-Security-Policy: default-src 'self'; script-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://accounts.google.com; frame-src https://accounts.google.com https://www.google.com https://maps.google.com; form-action 'self'; base-uri 'self'; frame-ancestors 'self'; object-src 'none'");
+    header("Content-Security-Policy: default-src 'self'; script-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://accounts.google.com; frame-src https://accounts.google.com https://www.google.com https://maps.google.com; form-action 'self' https://accounts.google.com; base-uri 'self'; frame-ancestors 'self'; object-src 'none'");
     if (is_https()) header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
     // Private/account pages must not linger in shared-browser caches after logout.
     if (preg_match('~^/(admin|account|track|inquiry|login|register|setup|forgot-password|reset-password|files)(/|$)~', request_path())) {

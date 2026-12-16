@@ -4,7 +4,7 @@
  function fail(m){ if(err){err.textContent=m;err.hidden=false;} }
  function init(){
    if(!window.google||!google.accounts||!google.accounts.id){ setTimeout(init,200); return; }
-   google.accounts.id.initialize({client_id:el.dataset.clientId,callback:function(resp){
+   google.accounts.id.initialize({client_id:el.dataset.clientId,ux_mode:'redirect',login_uri:location.origin+el.dataset.action,callback:function(resp){
      var body=new URLSearchParams(); body.set('_csrf',el.dataset.csrf); body.set('credential',resp.credential||'');
      fetch(el.dataset.action,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','X-Requested-With':'XMLHttpRequest'},body:body.toString(),credentials:'same-origin'})
        .then(function(r){return r.json();})
