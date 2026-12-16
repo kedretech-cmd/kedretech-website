@@ -34,6 +34,11 @@ $canonical = $page['canonical'] ?? null;
 <?php if (!empty($page['section'])): ?><meta property="article:section" content="<?= e($page['section']) ?>"><?php endif; ?>
 <?php endif; ?>
 <meta name="theme-color" content="#0F2733">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KEDRE TECH">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <?php if (setting('google_verification')): ?><meta name="google-site-verification" content="<?= e(setting('google_verification')) ?>">
 <?php endif; ?>
 <meta name="csrf-token" content="<?= e(csrf_token()) ?>">

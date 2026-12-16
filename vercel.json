@@ -12,9 +12,28 @@
     "api/media.php": {
       "maxDuration": 30,
       "runtime": "vercel-php@0.7.4"
+    },
+    "api/icon.php": {
+      "maxDuration": 30,
+      "runtime": "vercel-php@0.7.4"
     }
   },
   "routes": [
+    {
+      "src": "^/(sw\\.js|manifest\\.webmanifest)$",
+      "headers": {
+        "cache-control": "public, max-age=0, must-revalidate"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/icon-(192|512)\\.png$",
+      "dest": "/api/icon.php?size=$1"
+    },
+    {
+      "src": "^/icon-maskable-512\\.png$",
+      "dest": "/api/icon.php?size=512&maskable=1"
+    },
     {
       "src": "^/assets/(.*)$",
       "headers": {
