@@ -55,3 +55,11 @@
   </div>
 </section>
 <?php endif; ?>
+<?php if (!empty($posts)): ?>
+<section class="kt-section kt-mist">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4"><div><h2 class="mb-1">የቅርብ ጊዜ ጽሑፎች <span lang="en">· Latest articles</span></h2><p class="mb-0 text-secondary">Practical Amharic guides for Ethiopian businesses.</p></div><a class="btn btn-outline-primary" href="<?= e(url('/blog')) ?>">All articles</a></div>
+    <div class="row g-4"><?php foreach ($posts as $ri => $r): ?><div class="col-md-4"><?= partial('post_card', ['p' => $r + ['category' => null], 'i' => $ri, 'long' => 120, 'meta' => fmt_date($r['published_at']) . ' \u00b7 ' . (int)$r['read_minutes'] . ' min']) ?></div><?php endforeach; ?></div>
+  </div>
+</section>
+<?php endif; ?>

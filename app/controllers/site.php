@@ -62,11 +62,12 @@ function site_service(array $p): void
     if (!$s) abort(404);
     $projects = portfolio_with_covers('p.service_id = ?', [$s['id']], 'LIMIT 3');
     $others = rows('SELECT slug, title, icon, short_description FROM services WHERE is_published = 1 AND id <> ? ORDER BY sort_order LIMIT 3', [$s['id']]);
+    $posts = rows("SELECT title, slug, excerpt, published_at, read_minutes, featured_image, image_alt FROM blog_posts WHERE status = 'published' AND published_at <= NOW() ORDER BY published_at DESC LIMIT 3");
     $schema = [[
         '@context' => 'https://schema.org', '@type' => 'Service', 'name' => $s['title'], 'description' => $s['short_description'],
         'provider' => ['@id' => canonical_url('/') . '#organization'], 'areaServed' => ['@type' => 'Country', 'name' => 'Ethiopia'], 'url' => canonical_url('/services/' . $s['slug']),
     ], breadcrumb_schema([['Services', '/services'], [$s['title'], '/services/' . $s['slug']]])];
-    render('public/service', compact('s', 'projects', 'others'), 'public', [
+    render('public/service', compact('s', 'projects', 'others', 'posts'), 'public', [
         'title' => $s['seo_title'] ?: $s['title'],
         'description' => $s['seo_description'] ?: $s['short_description'],
         'canonical' => abs_url('/services/' . $s['slug']),

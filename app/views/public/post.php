@@ -27,6 +27,14 @@
     <?php endif; ?>
     <?php if ($tags): ?><div class="mt-5"><?php foreach ($tags as $t): ?><a class="kt-chip" href="<?= e(url('/blog/tag/' . $t['slug'])) ?>">#<?= e($t['name']) ?></a>
 <?php endforeach; ?></div><?php endif; ?>
+    <?php $shareUrl = abs_url('/blog/' . $post['slug']); $shareText = $post['title']; ?>
+    <div class="mt-5 d-flex flex-wrap gap-2 align-items-center" aria-label="Share this article">
+      <strong class="me-1">አጋራ · Share:</strong>
+      <a class="btn btn-outline-primary btn-sm" target="_blank" rel="noopener" href="https://t.me/share/url?url=<?= e(rawurlencode($shareUrl)) ?>&amp;text=<?= e(rawurlencode($shareText)) ?>"><i class="bi bi-telegram me-1" aria-hidden="true"></i>Telegram</a>
+      <a class="btn btn-outline-primary btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text=<?= e(rawurlencode($shareText . ' ' . $shareUrl)) ?>"><i class="bi bi-whatsapp me-1" aria-hidden="true"></i>WhatsApp</a>
+      <a class="btn btn-outline-primary btn-sm" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=<?= e(rawurlencode($shareUrl)) ?>"><i class="bi bi-facebook me-1" aria-hidden="true"></i>Facebook</a>
+      <a class="btn btn-outline-primary btn-sm" target="_blank" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url=<?= e(rawurlencode($shareUrl)) ?>"><i class="bi bi-linkedin me-1" aria-hidden="true"></i>LinkedIn</a>
+    </div>
     <div class="kt-panel kt-panel-tint mt-5 d-flex flex-wrap gap-3 justify-content-between align-items-center">
       <div><strong class="d-block">Need help with something like this?</strong><span class="text-secondary">Tell us about your project and we’ll reply within one working day.</span></div>
       <a class="btn btn-primary" href="<?= e(url('/order')) ?>">Start a project</a>
