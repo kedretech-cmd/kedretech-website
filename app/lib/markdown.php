@@ -24,6 +24,21 @@ function md_inline(string $t): string
     }, $t) ?? $t;
     $t = preg_replace('/\*\*(.+?)\*\*/s', '<strong>$1</strong>', $t) ?? $t;
     $t = preg_replace('/(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])/s', '<em>$1</em>', $t) ?? $t;
+    // Autolink the plain-text contacts articles end with ("kedre.tech | kedre.pro.et | @kedres")
+    // so they are clickable. Only outside existing <a>…</a> and <img> tags; inline code is
+    // already placeholder-protected above, so code samples stay untouched.
+    $parts = preg_split('/(<a\b[^>]*>.*?<\/a>|<img\b[^>]*>)/s', $t, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [$t];
+    foreach ($parts as $i => $part) {
+        if ($i % 2 === 1) continue;   // captured tag — leave as is
+        $part = preg_replace('/(?<![\w@.\/-])kedre\.pro\.et(?![\w.-])/',
+            '<a href="https://kedre.pro.et" rel="noopener" target="_blank">kedre.pro.et</a>', $part) ?? $part;
+        $part = preg_replace('/(?<![\w@.\/-])kedre\.tech(?![\w.-])/',
+            '<a href="https://kedre.tech">kedre.tech</a>', $part) ?? $part;
+        $part = preg_replace('/(?<![\w@])@kedres(?![\w])/',
+            '<a href="https://t.me/kedres" rel="noopener" target="_blank">@kedres</a>', $part) ?? $part;
+        $parts[$i] = $part;
+    }
+    $t = implode('', $parts);
     return preg_replace_callback("/\x01(\d+)\x01/", fn($m) => $codes[(int)$m[1]] ?? $m[0], $t) ?? $t;
 }
 
