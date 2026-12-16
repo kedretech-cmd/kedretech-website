@@ -46,6 +46,7 @@ $routes = [
     ['POST', '/admin/login',              'account@login'],
     ['GET',  '/register',                 'account@register_form'],
     ['POST', '/register',                 'account@register'],
+    ['POST', '/auth/google',              'account@google'],
     ['POST', '/logout',                   'account@logout'],
     ['GET',  '/forgot-password',          'account@forgot_form'],
     ['POST', '/forgot-password',          'account@forgot'],

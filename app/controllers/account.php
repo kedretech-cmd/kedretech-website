@@ -183,3 +183,37 @@ function account_setup(): void
     flash('success', 'Administrator created. You can now remove setup_token from app/config.php.');
     redirect('/admin');
 }
+
+function account_google(): void
+{
+    $clientId = (string)config('google.client_id', '');
+    $credential = (string)($_POST['credential'] ?? '');
+    if ($clientId === '' || $credential === '' || !rate_limit('google-login', 20, 900)) {
+        json_response(['ok' => false, 'error' => 'Google sign-in is not available right now.'], 400);
+    }
+    $ctx = stream_context_create(['http' => ['timeout' => 10, 'ignore_errors' => true]]);
+    $raw = @file_get_contents('https://oauth2.googleapis.com/tokeninfo?id_token=' . urlencode($credential), false, $ctx);
+    $info = $raw ? json_decode($raw, true) : null;
+    $valid = is_array($info)
+        && hash_equals($clientId, (string)($info['aud'] ?? ''))
+        && in_array((string)($info['iss'] ?? ''), ['accounts.google.com', 'https://accounts.google.com'], true)
+        && (int)($info['exp'] ?? 0) > time()
+        && (($info['email_verified'] ?? '') === 'true' || ($info['email_verified'] ?? false) === true)
+        && valid_email(mb_strtolower((string)($info['email'] ?? '')));
+    if (!$valid) json_response(['ok' => false, 'error' => 'Google sign-in could not be verified. Try again.'], 401);
+    $email = mb_strtolower((string)$info['email']);
+    $name = mb_substr(trim((string)($info['name'] ?? '')), 0, 120) ?: explode('@', $email)[0];
+    $user = row('SELECT u.*, r.is_staff FROM users u JOIN roles r ON r.id = u.role_id WHERE u.email = ?', [$email]);
+    if (!$user) {
+        $id = db_insert('users', [
+            'role_id' => role_id('customer'), 'name' => $name, 'email' => $email,
+            'password_hash' => password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT),
+        ]);
+        $user = row('SELECT u.*, r.is_staff FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = ?', [$id]);
+        $guest = $_SESSION['guest_orders'] ?? [];
+        if ($guest) q('UPDATE orders SET user_id = ? WHERE user_id IS NULL AND id IN (' . in_list($guest) . ')', array_merge([$id], $guest));
+    }
+    if ($user['status'] !== 'active') json_response(['ok' => false, 'error' => 'This account is suspended. Please contact us.'], 403);
+    login_user($user);
+    json_response(['ok' => true, 'redirect' => url((int)$user['is_staff'] === 1 ? '/admin' : '/account')]);
+}

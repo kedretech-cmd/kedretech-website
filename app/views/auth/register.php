@@ -1,6 +1,7 @@
 <div class="kt-panel">
   <h1 class="h3 mb-1">Create your account</h1>
   <p class="text-secondary mb-4">Place orders, follow progress and talk to our team in one place.</p>
+  <?php require APP . '/views/partials/google_button.php'; ?>
   <form method="post" action="<?= e(url('/register')) ?>" data-validate>
     <?= csrf_field() ?><?= honeypot_field() ?>
     <div class="mb-3">

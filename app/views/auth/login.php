@@ -2,6 +2,7 @@
   <h1 class="h3 mb-1"><?= $admin ? 'Staff sign in' : 'Sign in' ?></h1>
   <p class="text-secondary mb-4"><?= $admin ? 'Administrators and staff only.' : 'Follow your orders and message our team.' ?></p>
   <?php if (!empty($needsSetup)): ?><div class="alert alert-info small">No administrator exists yet. <a href="<?= e(url('/setup')) ?>">Create the first administrator</a>.</div><?php endif; ?>
+  <?php if (!$admin) require APP . '/views/partials/google_button.php'; ?>
   <form method="post" action="<?= e(url($admin ? '/admin/login' : '/login')) ?>" data-validate>
     <?= csrf_field() ?>
     <div class="mb-3">

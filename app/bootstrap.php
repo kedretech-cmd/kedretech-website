@@ -41,6 +41,7 @@ if (!is_file($configFile) && getenv('DB_HOST')) {
         'telegram' => ['bot_token' => getenv('TELEGRAM_BOT_TOKEN') ?: '', 'chat_id' => getenv('TELEGRAM_CHAT_ID') ?: '',
                        'relay_url' => '', 'relay_secret' => ''],
         'uploads' => ['max_file_mb' => 10, 'max_files' => 5],
+        'google' => ['client_id' => getenv('GOOGLE_CLIENT_ID') ?: ''],
     ];
 } elseif (!is_file($configFile)) {
     http_response_code(503);
