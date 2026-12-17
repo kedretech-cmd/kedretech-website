@@ -695,3 +695,7 @@ body { background: linear-gradient(180deg, #F4FAFC 0, #fff 420px); }
 .kt-order-more summary { cursor: pointer; font-weight: 600; color: var(--kt-blue-deep); padding: .6rem 0; }
 .kt-order-simple .form-control-lg { border-radius: 14px; }
 @media (max-width: 575.98px) { .kt-service-pick-grid { grid-template-columns: 1fr 1fr; } .kt-service-pick-grid label { font-size: .92rem; padding: .8rem .7rem; } }
+
+/* Blog thumbnails are 16:9 with the headline baked in: never crop them (2026-12-17) */
+.kt-post-tile .kt-card-media { aspect-ratio: 16 / 9; }
+@media (max-width: 575.98px) { .kt-ui-card.kt-post-tile .kt-card-media { aspect-ratio: 16 / 9; } }
