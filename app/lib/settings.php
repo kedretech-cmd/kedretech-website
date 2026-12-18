@@ -49,7 +49,7 @@ function contact_methods(): array
         $out[] = ['sms', 'Text (SMS)', phone_display($ph), 'bi-chat-text', 'sms:+' . intl_phone($ph), false];
     }
     if ($wa = preg_replace('/\D/', '', setting('contact_whatsapp'))) {
-        $show = str_starts_with($wa, '251') && strlen($wa) === 12 ? '0' . substr($wa, 3) : '+' . $wa;
+        $show = phone_display($wa);
         $out[] = ['whatsapp', 'WhatsApp', $show, 'bi-whatsapp', 'https://wa.me/' . $wa, true];
     }
     return $out;

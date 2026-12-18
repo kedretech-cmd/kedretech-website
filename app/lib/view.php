@@ -97,9 +97,9 @@ function site_schema_graph(): array
                 'parentOrganization' => ['@id' => $org],
                 'openingHoursSpecification' => [[
                     '@type' => 'OpeningHoursSpecification',
-                    'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-                    'opens' => '00:00',
-                    'closes' => '23:59',
+                    'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+                    'opens' => '08:30',
+                    'closes' => '18:00',
                 ]],
             ],
         ],
