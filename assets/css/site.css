@@ -38,8 +38,8 @@
   --kt-danger: #B4232F;
   --kt-orange: #B54708;
 
-  --kt-font-display: "Onest", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --kt-font-body: "Onest", system-ui, -apple-system, "Segoe UI", "Noto Sans Ethiopic", "Nyala", sans-serif;
+  --kt-font-display: "Onest", "Noto Sans Ethiopic", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --kt-font-body: "Onest", "Noto Sans Ethiopic", system-ui, -apple-system, "Segoe UI", "Nyala", sans-serif;
 
   --kt-r-sm: 8px;
   --kt-r-md: 14px;
