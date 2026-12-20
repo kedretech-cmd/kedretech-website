@@ -109,7 +109,7 @@ function api_file_order(array $p): void
 /* ---------- Web Push subscriptions (blog notifications) ---------- */
 function api_push_key(): void
 {
-    json_response(['ok' => true, 'publicKey' => push_public_key()]);
+    $k = push_public_key(); json_response(['ok' => true, 'publicKey' => $k, 'dbg' => $k === '' ? (openssl_error_string() ?: 'no-openssl-error') . '|' . (extension_loaded('openssl') ? 'openssl' : 'noext') : '']);
 }
 function api_push_subscribe(): void
 {
