@@ -2,7 +2,7 @@
 /* Automatic database upgrades. Runs once, on the first request after new files are uploaded,
    so existing sites never need a manual phpMyAdmin step. Each step is idempotent. */
 
-const SCHEMA_VERSION = 5;
+const SCHEMA_VERSION = 6;
 
 function column_exists(string $table, string $column): bool
 {
@@ -29,6 +29,7 @@ function run_migrations(): void
         if ($current < 3) migrate_to_3();
         if ($current < 4) migrate_to_4();
         if ($current < 5) migrate_to_5();
+        if ($current < 6) migrate_to_6();
         save_setting('schema_version', (string)SCHEMA_VERSION, 'system');
     } catch (Throwable $e) {
         error_log('migration failed: ' . $e->getMessage());
@@ -109,7 +110,7 @@ function migrate_to_3(): void
     setting_upgrade('seo_description', [V3_OLD_SEO_DESCRIPTION], V3_SEO_DESCRIPTION, 'seo');
     setting_upgrade('hero_text', [V3_OLD_HERO_TEXT], V3_HERO_TEXT, 'home');
     setting_upgrade('about_intro', [V3_OLD_ABOUT_INTRO], V3_ABOUT_INTRO, 'about');
-    setting_upgrade('stats', [V3_OLD_STATS], V3_STATS, 'home');
+    setting_upgrade('stats', [V3_OLD_STATS, V3_STATS_11], V3_STATS, 'home');
     setting_upgrade('contact_street', [], '', 'contact');
     setting_upgrade('service_area', [], 'We serve clients in Addis Ababa, across Ethiopia and abroad — meetings and updates happen online.', 'contact');
 
@@ -207,4 +208,10 @@ function migrate_to_5(): void
             KEY `idx_cl_pub` (`is_published`, `sort_order`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     }
+}
+
+/** v6 (20 Dec 2026): portfolio grew to 16 projects (Aitopia, Applywork, AMJ, KEDRE TECH, CodeSuq added). */
+function migrate_to_6(): void
+{
+    q("UPDATE website_settings SET setting_value = REPLACE(setting_value, '11|Projects in our portfolio', '16|Projects in our portfolio') WHERE setting_key = 'stats'");
 }

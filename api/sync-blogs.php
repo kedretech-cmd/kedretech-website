@@ -88,6 +88,50 @@ foreach ($posts as $p) {
         q('INSERT IGNORE INTO blog_post_tags (post_id, tag_id) VALUES (?, ?)', [$postId, $tagId]);
     }
 }
+/* Portfolio projects (key-protected, same payload): upsert by slug so new
+   KEDRE TECH projects can be published without the admin form. */
+$projectsCreated = 0; $projectsUpdated = 0;
+$projects = $payload['projects'] ?? [];
+if (is_array($projects) && count($projects) <= 10) {
+    foreach ($projects as $pr) {
+        if (!is_array($pr)) continue;
+        foreach (['slug', 'title', 'category', 'summary', 'description'] as $req) {
+            if (!isset($pr[$req]) || !is_string($pr[$req]) || $pr[$req] === '') continue 2;
+        }
+        if (!preg_match('/^[a-z0-9][a-z0-9-]{0,120}$/', $pr['slug'])) continue;
+        $liveUrl = is_string($pr['live_url'] ?? null) && preg_match('~^https://~', $pr['live_url']) ? $pr['live_url'] : null;
+        $data = [
+            'title' => mb_substr($pr['title'], 0, 140),
+            'category' => mb_substr($pr['category'], 0, 80),
+            'client_name' => is_string($pr['client_name'] ?? null) ? mb_substr($pr['client_name'], 0, 140) : null,
+            'summary' => mb_substr($pr['summary'], 0, 300),
+            'description' => mb_substr($pr['description'], 0, 20000),
+            'technologies' => is_string($pr['technologies'] ?? null) ? mb_substr($pr['technologies'], 0, 500) : null,
+            'live_url' => $liveUrl,
+            'accent_color' => is_string($pr['accent_color'] ?? null) && preg_match('/^#[0-9A-Fa-f]{6}$/', $pr['accent_color']) ? strtoupper($pr['accent_color']) : '#16789A',
+            'completed_on' => is_string($pr['completed_on'] ?? null) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $pr['completed_on']) ? $pr['completed_on'] : null,
+            'is_published' => 1,
+            'is_featured' => !empty($pr['featured']) ? 1 : 0,
+            'sort_order' => isset($pr['sort_order']) ? (int)$pr['sort_order'] : 100,
+        ];
+        $existing = val('SELECT id FROM portfolio WHERE slug = ?', [$pr['slug']]);
+        if ($existing) {
+            $set = implode(', ', array_map(fn($k) => "`$k` = ?", array_keys($data)));
+            q("UPDATE portfolio SET $set WHERE id = ?", [...array_values($data), $existing]);
+            $projectId = $existing; $projectsUpdated++;
+        } else {
+            $projectId = db_insert('portfolio', $data + ['slug' => $pr['slug']]);
+            $projectsCreated++;
+        }
+        $image = is_string($pr['image'] ?? null) && preg_match('~^uploads/[A-Za-z0-9/_\\-]+\\.(webp|jpg|jpeg|png|gif)$~', $pr['image']) ? $pr['image'] : null;
+        if ($image) {
+            q('DELETE FROM portfolio_images WHERE portfolio_id = ? AND sort_order = 0', [$projectId]);
+            db_insert('portfolio_images', ['portfolio_id' => $projectId, 'image_path' => $image,
+                'alt_text' => mb_substr(is_string($pr['image_alt'] ?? null) ? $pr['image_alt'] : $data['title'] . ' preview', 0, 255),
+                'width' => 1200, 'height' => 840, 'sort_order' => 0]);
+        }
+    }
+}
 $removed = 0;
 if (!empty($payload['final']) && !empty($payload['slugs'])) {
     $all = $payload['slugs'];
@@ -96,4 +140,6 @@ if (!empty($payload['final']) && !empty($payload['slugs'])) {
 }
 echo json_encode(['created' => $created, 'updated' => $updated, 'removed' => $removed,
                   'images' => $imagesStored,
+                  'projects_created' => $projectsCreated, 'projects_updated' => $projectsUpdated,
+                  'projects_total' => (int)val('SELECT COUNT(*) FROM portfolio WHERE is_published = 1'),
                   'total' => (int)val('SELECT COUNT(*) FROM blog_posts')]);

@@ -27,7 +27,8 @@ const V3_OLD_ABOUT_INTRO = 'KEDRE TECH is a digital solutions company based in A
 const V3_ABOUT_INTRO = 'KEDRE TECH is a digital solutions company based in Addis Ababa, Ethiopia. We design and build websites, web applications, online stores and ERP solutions, and we support them with graphic design, video editing, data entry and software installation — so a business can get everything it needs from one team.';
 
 const V3_OLD_STATS = "8|Services under one roof\n11|Projects in our portfolio\n24h|Typical reply time\nAddis Ababa|Serving clients locally and abroad";
-const V3_STATS = "9|Services under one roof\n11|Projects in our portfolio\n24h|Typical reply time\nAddis Ababa|Serving clients locally and abroad";
+const V3_STATS_11 = "9|Services under one roof\n11|Projects in our portfolio\n24h|Typical reply time\nAddis Ababa|Serving clients locally and abroad";
+const V3_STATS = "9|Services under one roof\n16|Projects in our portfolio\n24h|Typical reply time\nAddis Ababa|Serving clients locally and abroad";
 
 const V3_FAQS = [
     ['What affects the price of a project?',
