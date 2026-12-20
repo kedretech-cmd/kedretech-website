@@ -807,3 +807,46 @@ h1,h2,h3{letter-spacing:-.025em}
   .kt-reveal{transition:opacity .7s var(--kt-ease),transform .7s var(--kt-ease)}
 }
 ::selection{background:#FBE3B4}
+
+/* COLORFUL layer 2026-12-20 (user: ልክ እንደ aitopia በተለያዩ ቀለሞች ውብ እንዲሆን)
+   UI only — no content changed. Each card/section gets its own hue. */
+.kt-hero{background:
+  radial-gradient(900px 520px at 88% -10%,rgba(53,196,232,.42),transparent 62%),
+  radial-gradient(720px 480px at 4% 112%,rgba(242,179,61,.30),transparent 60%),
+  radial-gradient(560px 420px at 55% 120%,rgba(167,110,240,.30),transparent 62%),
+  radial-gradient(420px 320px at 30% -20%,rgba(52,211,153,.26),transparent 60%),
+  linear-gradient(150deg,#07141D,#0B2231 52%,#123B57)}
+.kt-hero h1{background:linear-gradient(95deg,#fff 30%,#FFE1A1 62%,#8FE3F7);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kt-node:nth-child(3n) i{background:linear-gradient(135deg,#34D399,#0E9F6E);color:#fff}
+.kt-node:nth-child(3n+1) i{background:linear-gradient(135deg,#F2B33D,#E08A1E);color:#3A2403}
+.kt-node:nth-child(3n+2) i{background:linear-gradient(135deg,#A78BFA,#7C5CD6);color:#fff}
+/* Rainbow service/project/blog cards */
+.row>.col-sm-6:nth-child(6n+1) .kt-ui-card,.row>.col-lg-4:nth-child(6n+1) .kt-ui-card{border-top:5px solid #35C4E8}
+.row>.col-sm-6:nth-child(6n+2) .kt-ui-card,.row>.col-lg-4:nth-child(6n+2) .kt-ui-card{border-top:5px solid #F2B33D}
+.row>.col-sm-6:nth-child(6n+3) .kt-ui-card,.row>.col-lg-4:nth-child(6n+3) .kt-ui-card{border-top:5px solid #34D399}
+.row>.col-sm-6:nth-child(6n+4) .kt-ui-card,.row>.col-lg-4:nth-child(6n+4) .kt-ui-card{border-top:5px solid #A78BFA}
+.row>.col-sm-6:nth-child(6n+5) .kt-ui-card,.row>.col-lg-4:nth-child(6n+5) .kt-ui-card{border-top:5px solid #FB7185}
+.row>.col-sm-6:nth-child(6n) .kt-ui-card,.row>.col-lg-4:nth-child(6n) .kt-ui-card{border-top:5px solid #F97316}
+.kt-card-icon{background:linear-gradient(135deg,#BDEBFA,#FDE9BE)}
+.row>:nth-child(4n+2) .kt-card-icon{background:linear-gradient(135deg,#FDE9BE,#FBCFE8)}
+.row>:nth-child(4n+3) .kt-card-icon{background:linear-gradient(135deg,#BBF7D0,#BDEBFA)}
+.row>:nth-child(4n) .kt-card-icon{background:linear-gradient(135deg,#DDD6FE,#FDE9BE)}
+/* Sections take turns wearing color */
+main>.kt-section:nth-of-type(odd){background:linear-gradient(180deg,#FFF8EA,#FBF7EF)}
+main>.kt-section:nth-of-type(even){background:linear-gradient(180deg,#EFF9F5,#F2FAFD)}
+.kt-section-head h2{background:linear-gradient(95deg,#0F2733 55%,#0F5E7A 82%,#B54708);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kt-stat:nth-child(1){background:linear-gradient(150deg,#E0F4FC,#fff)}
+.kt-stat:nth-child(2){background:linear-gradient(150deg,#FDF0D5,#fff)}
+.kt-stat:nth-child(3){background:linear-gradient(150deg,#DCF7E8,#fff)}
+.kt-stat:nth-child(4){background:linear-gradient(150deg,#ECE4FD,#fff)}
+.kt-featured-card{border-top:6px solid;border-image:linear-gradient(90deg,#35C4E8,#F2B33D,#FB7185,#A78BFA) 1}
+.kt-page-head{background:
+  radial-gradient(760px 380px at 92% -20%,rgba(53,196,232,.4),transparent 62%),
+  radial-gradient(560px 340px at 4% 120%,rgba(242,179,61,.3),transparent 60%),
+  radial-gradient(480px 320px at 55% 130%,rgba(167,110,240,.3),transparent 62%),
+  linear-gradient(150deg,#07141D,#0B2231 60%,#123B57)}
+.kt-cta{background:
+  radial-gradient(560px 320px at 95% 0%,rgba(242,179,61,.34),transparent 60%),
+  radial-gradient(480px 300px at 0% 110%,rgba(53,196,232,.32),transparent 60%),
+  linear-gradient(140deg,#07141D,#123B57)}
+.btn-primary{background:linear-gradient(120deg,#35C4E8,#16789A 45%,#7C5CD6 130%)}
