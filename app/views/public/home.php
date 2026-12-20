@@ -25,6 +25,7 @@ $stepIcons = ['bi-send', 'bi-search', 'bi-vector-pen', 'bi-rocket-takeoff'];
   <div class="container">
     <div class="row align-items-center g-4 g-lg-5">
       <div class="col-lg-6">
+        <p class="kt-hero-badge kt-seq" style="--i:0"><i class="bi bi-lightbulb-fill" aria-hidden="true"></i> KEDRE TECH · Addis Ababa, Ethiopia</p>
         <h1 class="kt-seq" style="--i:0"><?= e(setting('hero_title', 'Websites and software that move your business forward')) ?></h1>
         <p class="lead kt-seq" style="--i:1"><?= e(setting('hero_text')) ?></p>
         <div class="d-flex flex-wrap gap-2 kt-seq" style="--i:2">
