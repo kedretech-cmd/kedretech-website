@@ -109,7 +109,18 @@ function api_file_order(array $p): void
 /* ---------- Web Push subscriptions (blog notifications) ---------- */
 function api_push_key(): void
 {
-    $k = push_public_key(); json_response(['ok' => true, 'publicKey' => $k, 'dbg' => $k === '' ? (openssl_error_string() ?: 'no-openssl-error') . '|' . (extension_loaded('openssl') ? 'openssl' : 'noext') : '']);
+    $k = push_public_key();
+    $dbg = '';
+    if ($k === '') {
+        $r = openssl_pkey_new(['curve_name' => 'prime256v1', 'private_key_type' => OPENSSL_KEYTYPE_EC]);
+        $dbg = 'keygen=' . ($r ? 'ok' : 'fail') . ' err=' . (openssl_error_string() ?: '-')
+             . ' setting_pub=' . (setting('vapid_public_key') !== '' ? 'set' : 'empty')
+             . ' setting_enc=' . (setting('vapid_private_key_enc') !== '' ? 'set' : 'empty')
+             . ' gmp=' . (extension_loaded('gmp') ? 'y' : 'n') . ' bcmath=' . (extension_loaded('bcmath') ? 'y' : 'n')
+             . ' curl=' . (extension_loaded('curl') ? 'y' : 'n');
+        if ($r) { $d = openssl_pkey_get_details($r); $dbg .= ' details=' . ($d ? implode(',', array_keys($d)) . '/' . (isset($d['ec']) ? implode(',', array_keys($d['ec'])) : 'noec') : 'fail'); }
+    }
+    json_response(['ok' => true, 'publicKey' => $k, 'dbg' => $dbg]);
 }
 function api_push_subscribe(): void
 {
