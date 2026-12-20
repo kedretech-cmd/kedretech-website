@@ -850,3 +850,30 @@ main>.kt-section:nth-of-type(even){background:linear-gradient(180deg,#EFF9F5,#F2
   radial-gradient(480px 300px at 0% 110%,rgba(53,196,232,.32),transparent 60%),
   linear-gradient(140deg,#07141D,#123B57)}
 .btn-primary{background:linear-gradient(120deg,#35C4E8,#16789A 45%,#7C5CD6 130%)}
+
+/* PHONE FIX 2026-12-20 — user screenshots: horizontal overflow, huge
+   overlapping header buttons, menu panel collapsed behind grey backdrop.
+   Causes: redesign .btn padding overrode .btn-sm; site CSS targeted
+   .offcanvas but markup uses .offcanvas-lg (width var never applied,
+   flex-grow-1 collapsed the fixed panel). UI only, no content change. */
+html,body{overflow-x:clip;max-width:100%}
+img,svg,video{max-width:100%}
+.btn-sm{padding:.38rem .85rem;font-size:.875rem}
+@media(max-width:991.98px){
+  .kt-header .container{gap:.5rem}
+  .kt-header .kt-brand{min-width:0;flex:0 1 auto}
+  .kt-header .kt-brand-name{white-space:nowrap}
+  .kt-header .d-lg-none .btn-primary{padding:.45rem .9rem;font-size:.9rem;white-space:nowrap;line-height:1.2}
+  .kt-header .d-lg-none .btn-outline-primary{width:42px;height:42px;padding:0;display:grid;place-items:center;flex:0 0 auto}
+  .kt-header .offcanvas-lg{--bs-offcanvas-width:min(86vw,340px);flex:none;width:min(86vw,340px);max-width:86vw;height:100dvh;top:0;z-index:1045;background:#fff;box-shadow:-18px 0 44px -18px rgba(7,20,29,.45)}
+  .kt-header .offcanvas-lg .nav-link{font-size:1.1rem;padding:.8rem 1rem !important}
+  .kt-header .offcanvas-lg .kt-brand-name{font-size:1rem}
+}
+@media(max-width:575.98px){
+  .kt-header .kt-brand img{height:32px}
+  .kt-header .kt-brand-name{font-size:.95rem}
+  .kt-featured-card{max-width:100%}
+  .kt-featured-title{font-size:1.35rem;overflow-wrap:break-word}
+  .kt-featured-body{padding:1.15rem}
+  .kt-featured-body .btn{white-space:normal;text-align:center}
+}
