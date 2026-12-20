@@ -16,6 +16,7 @@
       </a>
 
       <div class="d-flex align-items-center gap-2 d-lg-none">
+        <button type="button" class="btn btn-outline-primary btn-sm kt-push-bell" data-kt-push aria-label="ማሳወቂያ አብራ" title="አዲስ ጽሑፍ ሲወጣ አሳውቀኝ"><i class="bi bi-bell" aria-hidden="true"></i></button>
         <a class="btn btn-primary btn-sm" href="<?= e(url('/order')) ?>">Get started</a>
         <button class="btn btn-outline-primary btn-sm" type="button" data-bs-toggle="offcanvas" data-bs-target="#siteNav" aria-controls="siteNav" aria-label="Open menu">
           <i class="bi bi-list fs-5" aria-hidden="true"></i>
@@ -45,6 +46,7 @@
             <?php else: ?>
               <a class="btn btn-link text-decoration-none" href="<?= e(url('/login')) ?>">Sign in</a>
             <?php endif; ?>
+            <button type="button" class="btn btn-outline-primary kt-push-bell" data-kt-push aria-label="ማሳወቂያ አብራ" title="አዲስ ጽሑፍ ሲወጣ አሳውቀኝ"><i class="bi bi-bell me-1" aria-hidden="true"></i><span data-kt-push-label>አሳውቀኝ</span></button>
             <a class="btn btn-primary d-none d-lg-inline-block" href="<?= e(url('/order')) ?>">Get started</a>
           </div>
         </div>
@@ -63,6 +65,7 @@
       <div class="col-lg-4">
         <a class="kt-brand mb-3" href="<?= e(url('/')) ?>"><?= logo_img('', 44) ?><span class="kt-brand-name"><?= e(site_name()) ?><small><?= e(setting('site_tagline')) ?></small></span></a>
         <p class="mt-3 mb-4"><?= e(setting('footer_text')) ?></p>
+        <button type="button" class="btn btn-outline-primary kt-push-bell mb-3" data-kt-push aria-label="ማሳወቂያ አብራ"><i class="bi bi-bell me-1" aria-hidden="true"></i><span data-kt-push-label>አዲስ ጽሑፍ ሲወጣ አሳውቀኝ</span></button>
         <?php if ($social = social_links()): ?>
         <h2 class="mt-4">Follow us</h2>
         <ul class="kt-follow">
