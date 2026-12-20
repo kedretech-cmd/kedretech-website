@@ -249,6 +249,9 @@ function admin_content_post_save(): void
         q('INSERT IGNORE INTO blog_post_tags (post_id, tag_id) VALUES (?, ?)', [$id, $tid]);
     }
     log_activity($old ? 'blog.updated' : 'blog.created', 'blog_post', $id, $d['title'] . " ($status)");
+    if ($status === 'published' && (!$old || ($old['status'] ?? '') !== 'published')) {
+        push_notify_new_blog($d['slug'], $d['title']);
+    }
     flash('success', $status === 'published' ? 'Article published.' : 'Draft saved.');
     redirect("/admin/blog/$id/edit");
 }

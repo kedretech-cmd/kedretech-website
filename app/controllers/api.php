@@ -105,3 +105,22 @@ function api_file_order(array $p): void
     if (is_staff()) log_activity('file.download', 'order', (int)$order['id'], $a['original_name']);
     send_private_file($a['stored_path'], $a['original_name'], $a['mime_type']);
 }
+
+/* ---------- Web Push subscriptions (blog notifications) ---------- */
+function api_push_key(): void
+{
+    json_response(['ok' => true, 'publicKey' => push_public_key()]);
+}
+function api_push_subscribe(): void
+{
+    $sub = json_decode((string)($_POST['subscription'] ?? ''), true);
+    if (!is_array($sub) || !push_subscribe($sub, (string)($_SERVER['HTTP_USER_AGENT'] ?? ''))) {
+        json_response(['ok' => false, 'error' => 'Invalid subscription.'], 422);
+    }
+    json_response(['ok' => true]);
+}
+function api_push_unsubscribe(): void
+{
+    push_unsubscribe((string)($_POST['endpoint'] ?? ''));
+    json_response(['ok' => true]);
+}

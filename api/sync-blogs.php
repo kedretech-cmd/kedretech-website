@@ -45,6 +45,7 @@ if (!empty($payload['images']) && is_array($payload['images'])) {
     }
 }
 
+$newPosts = [];
 $adminId = val("SELECT u.id FROM users u JOIN roles r ON r.id = u.role_id WHERE r.name = 'admin' LIMIT 1");
 $created = 0; $updated = 0;
 foreach ($posts as $p) {
@@ -78,7 +79,7 @@ foreach ($posts as $p) {
         $postId = $existing; $updated++;
     } else {
         $postId = db_insert('blog_posts', $data + ['slug' => $p['slug']]);
-        $created++;
+        $created++; $newPosts[] = [$p['slug'], $p['title']];
     }
     q('DELETE FROM blog_post_tags WHERE post_id = ?', [$postId]);
     foreach ($p['tags'] as $tag) {
@@ -138,6 +139,7 @@ if (!empty($payload['final']) && !empty($payload['slugs'])) {
     $in = implode(',', array_fill(0, count($all), '?'));
     $removed = q("DELETE FROM blog_posts WHERE slug NOT IN ($in)", $all)->rowCount();
 }
+foreach ($newPosts as [$npSlug, $npTitle]) push_notify_new_blog($npSlug, $npTitle);
 echo json_encode(['created' => $created, 'updated' => $updated, 'removed' => $removed,
                   'images' => $imagesStored,
                   'projects_created' => $projectsCreated, 'projects_updated' => $projectsUpdated,

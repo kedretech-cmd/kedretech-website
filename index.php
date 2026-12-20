@@ -72,6 +72,9 @@ $routes = [
     ['GET',  '/api/inquiries/{id}/messages', 'api@inquiry_messages'],
     ['POST', '/api/inquiries/{id}/messages', 'api@inquiry_send'],
     ['GET',  '/api/badges',               'api@badges'],
+    ['GET',  '/api/push/key',             'api@push_key'],
+    ['POST', '/api/push/subscribe',       'api@push_subscribe'],
+    ['POST', '/api/push/unsubscribe',     'api@push_unsubscribe'],
 
     // Private files (permission-checked)
     ['GET',  '/files/message/{id}',       'api@file_message'],

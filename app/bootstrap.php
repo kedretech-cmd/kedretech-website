@@ -42,6 +42,7 @@ if (!is_file($configFile) && getenv('DB_HOST')) {
                        'relay_url' => '', 'relay_secret' => ''],
         'uploads' => ['max_file_mb' => 10, 'max_files' => 5],
         'google' => ['client_id' => getenv('GOOGLE_CLIENT_ID') ?: ''],
+        'push' => ['vapid_public' => getenv('VAPID_PUBLIC_KEY') ?: '', 'vapid_private' => getenv('VAPID_PRIVATE_KEY') ?: ''],
     ];
 } elseif (!is_file($configFile)) {
     http_response_code(503);
@@ -74,7 +75,7 @@ ini_set('log_errors', '1');
 /* Serverless (env config): log to stderr so the host's log viewer shows errors. */
 ini_set('error_log', getenv('DB_HOST') ? 'php://stderr' : STORAGE . '/logs/php-errors.log');
 
-foreach (['helpers', 'db', 'security', 'auth', 'settings', 'uploads', 'markdown', 'mailer', 'notify', 'orders', 'inquiries', 'migrate', 'view'] as $lib) {
+foreach (['helpers', 'db', 'security', 'auth', 'settings', 'uploads', 'markdown', 'mailer', 'notify', 'orders', 'inquiries', 'migrate', 'view', 'push'] as $lib) {
     require APP . '/lib/' . $lib . '.php';
 }
 

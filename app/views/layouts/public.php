@@ -112,6 +112,6 @@
 <?php require APP . '/views/partials/flash.php'; ?>
 <script src="<?= e(url('assets/vendor/bootstrap/bootstrap.bundle.min.js')) ?>?v=5.3.8" defer></script>
 <script src="<?= e(asset('assets/js/site.js')) ?>" defer></script>
-<script src="/assets/js/pwa.js" defer></script>
+<script src="<?= e(asset('assets/js/pwa.js')) ?>" defer></script>
 </body>
 </html>
