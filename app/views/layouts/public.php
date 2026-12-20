@@ -16,7 +16,6 @@
       </a>
 
       <div class="d-flex align-items-center gap-2 d-lg-none">
-        <button type="button" class="btn btn-outline-primary btn-sm kt-push-bell" data-kt-push aria-label="ማሳወቂያ አብራ" title="አዲስ ጽሑፍ ሲወጣ አሳውቀኝ"><i class="bi bi-bell" aria-hidden="true"></i></button>
         <a class="btn btn-primary btn-sm" href="<?= e(url('/order')) ?>">Get started</a>
         <button class="btn btn-outline-primary btn-sm" type="button" data-bs-toggle="offcanvas" data-bs-target="#siteNav" aria-controls="siteNav" aria-label="Open menu">
           <i class="bi bi-list fs-5" aria-hidden="true"></i>
@@ -46,7 +45,6 @@
             <?php else: ?>
               <a class="btn btn-link text-decoration-none" href="<?= e(url('/login')) ?>">Sign in</a>
             <?php endif; ?>
-            <button type="button" class="btn btn-outline-primary kt-push-bell" data-kt-push aria-label="ማሳወቂያ አብራ" title="አዲስ ጽሑፍ ሲወጣ አሳውቀኝ"><i class="bi bi-bell me-1" aria-hidden="true"></i><span data-kt-push-label>አሳውቀኝ</span></button>
             <a class="btn btn-primary d-none d-lg-inline-block" href="<?= e(url('/order')) ?>">Get started</a>
           </div>
         </div>
