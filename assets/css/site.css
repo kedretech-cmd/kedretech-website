@@ -877,3 +877,93 @@ img,svg,video{max-width:100%}
   .kt-featured-body{padding:1.15rem}
   .kt-featured-body .btn{white-space:normal;text-align:center}
 }
+
+/* AITOPIA EXACT DESIGN 2026-12-20 — user: use exactly aitopia.cv original
+   colors/design (cream/plum colorful). Palette copied from aitopia.cv:
+   cream #fff8ec, paper #fffdf7, plum #1d1033, plum2 #2a1850,
+   violet #6d28d9, emerald #047857, coral #e11d48, gold #d97706,
+   ink #241636, muted #6b5b7e, line #eadfc8. UI only, content unchanged. */
+:root{--kt-cream:#fff8ec;--kt-paper:#fffdf7;--kt-plum:#1d1033;--kt-plum2:#2a1850;--kt-violet:#6d28d9;--kt-violet-soft:#ede9fe;--kt-emerald:#047857;--kt-emerald-soft:#d1fae5;--kt-coral:#e11d48;--kt-coral-soft:#ffe4e6;--kt-gold:#d97706;--kt-gold-soft:#fef3c7;--kt-ink:#241636;--kt-muted:#6b5b7e;--kt-line:#eadfc8}
+body{background:var(--kt-cream);color:var(--kt-ink)}
+h1,h2,h3,.kt-brand-name{font-family:"Noto Serif Ethiopic",Georgia,"Times New Roman",serif}
+a{color:var(--kt-violet)}
+/* header — aitopia cream glass pill */
+.kt-header{top:10px;margin:10px 12px 0;background:rgba(255,253,247,.94);backdrop-filter:blur(10px);border:1.5px solid var(--kt-line);border-radius:999px;box-shadow:0 10px 30px rgba(36,22,54,.10)}
+.kt-header .navbar{--bs-navbar-padding-y:.45rem}
+.kt-brand-name{color:var(--kt-plum)}
+.kt-brand-name small{color:var(--kt-muted)}
+.kt-header .nav-link{color:var(--kt-plum);font-weight:800;border-radius:999px}
+.kt-header .nav-link:hover{background:var(--kt-violet-soft);color:var(--kt-violet)}
+.kt-header .nav-link.active{background:var(--kt-emerald-soft);color:var(--kt-emerald)}
+.btn{border-radius:18px;font-weight:900}
+.btn-primary{background:var(--kt-plum);border-color:var(--kt-plum);color:#fff;box-shadow:0 12px 26px rgba(29,16,51,.28)}
+.btn-primary:hover,.btn-primary:focus{background:var(--kt-plum2);border-color:var(--kt-plum2);color:#fff}
+.btn-outline-primary{background:#fff;border:2px solid var(--kt-plum);color:var(--kt-plum)}
+.btn-outline-primary:hover{background:var(--kt-plum);border-color:var(--kt-plum);color:#fff}
+.btn-link{color:var(--kt-violet);font-weight:800}
+/* hero — cream with aitopia colour blobs */
+.kt-hero{background:
+  radial-gradient(340px 340px at 92% -6%,rgba(253,164,175,.55),transparent 65%),
+  radial-gradient(300px 300px at 2% 108%,rgba(167,243,208,.6),transparent 65%),
+  radial-gradient(220px 220px at 46% 42%,rgba(196,181,253,.5),transparent 65%),
+  var(--kt-cream);color:var(--kt-ink);border-radius:0}
+.kt-hero::before{display:none}
+.kt-hero h1{color:var(--kt-plum);background:none;-webkit-text-fill-color:currentColor;font-weight:900;line-height:1.22}
+.kt-hero .lead{color:#4c3a63}
+.kt-hero-badge{background:#fff;border:1.5px dashed var(--kt-gold);color:#92400e}
+.kt-hero-badge .bi{color:var(--kt-gold)}
+.kt-hero .btn-outline-primary{background:#fff;border:2px solid var(--kt-plum);color:var(--kt-plum)}
+.kt-hero .btn-outline-primary:hover{background:var(--kt-plum);color:#fff}
+.kt-hero-contact{color:var(--kt-muted)}
+.kt-hero-contact a{color:var(--kt-plum)}
+.kt-hero-contact i{color:var(--kt-coral)}
+.kt-circuit-logo{filter:drop-shadow(10px 12px 0 var(--kt-violet-soft))}
+.kt-traces path{stroke:rgba(109,40,217,.35)}
+.kt-traces .kt-pulse{stroke:var(--kt-coral)}
+.kt-node{background:var(--kt-paper);border:2px solid var(--kt-plum);color:var(--kt-plum);box-shadow:6px 6px 0 var(--kt-gold-soft);font-weight:800}
+.kt-node:hover{color:var(--kt-violet);border-color:var(--kt-plum)}
+.kt-node i{background:var(--kt-emerald-soft);color:var(--kt-emerald)}
+.kt-node:nth-child(3n) i{background:var(--kt-coral-soft);color:var(--kt-coral)}
+.kt-node:nth-child(3n+1) i{background:var(--kt-gold-soft);color:#92400e}
+.kt-node:nth-child(3n+2) i{background:var(--kt-violet-soft);color:var(--kt-violet)}
+.kt-motion-toggle{background:#fff;color:var(--kt-plum);border:1.5px solid var(--kt-line)}
+/* sections take aitopia soft tints */
+main>.kt-section:nth-of-type(odd){background:linear-gradient(180deg,#fff8ec,#fffdf7)}
+main>.kt-section:nth-of-type(even){background:linear-gradient(180deg,#ecfdf5,#fff8ec)}
+.kt-section-head h2{color:var(--kt-plum);background:none;-webkit-text-fill-color:currentColor;font-weight:900}
+.kt-section-head p{color:#4c3a63}
+.kt-kicker-line{background:linear-gradient(90deg,var(--kt-coral),var(--kt-gold),var(--kt-emerald),var(--kt-violet))}
+/* cards — paper, plum outline, offset soft shadows like aitopia preview */
+.kt-ui-card,.kt-service{background:var(--kt-paper);border:1.5px solid var(--kt-line);border-radius:22px;box-shadow:0 10px 26px rgba(36,22,54,.07)}
+.kt-ui-card:hover,.kt-service:hover{border-color:var(--kt-plum);box-shadow:8px 8px 0 var(--kt-violet-soft)}
+.row>.col-sm-6:nth-child(4n+1) .kt-ui-card,.row>.col-lg-4:nth-child(4n+1) .kt-ui-card{border-top:5px solid var(--kt-emerald)}
+.row>.col-sm-6:nth-child(4n+2) .kt-ui-card,.row>.col-lg-4:nth-child(4n+2) .kt-ui-card{border-top:5px solid var(--kt-coral)}
+.row>.col-sm-6:nth-child(4n+3) .kt-ui-card,.row>.col-lg-4:nth-child(4n+3) .kt-ui-card{border-top:5px solid var(--kt-gold)}
+.row>.col-sm-6:nth-child(4n) .kt-ui-card,.row>.col-lg-4:nth-child(4n) .kt-ui-card{border-top:5px solid var(--kt-violet)}
+.kt-card-icon,.kt-service-icon{background:var(--kt-emerald-soft);color:var(--kt-emerald)}
+.row>:nth-child(4n+2) .kt-card-icon{background:var(--kt-coral-soft);color:var(--kt-coral)}
+.row>:nth-child(4n+3) .kt-card-icon{background:var(--kt-gold-soft);color:#92400e}
+.row>:nth-child(4n) .kt-card-icon{background:var(--kt-violet-soft);color:var(--kt-violet)}
+.kt-featured-card{border:2px solid var(--kt-plum);box-shadow:12px 12px 0 var(--kt-violet-soft),24px 24px 0 var(--kt-gold-soft)}
+.kt-featured-kicker{color:var(--kt-coral)}
+.kt-featured-title a{color:var(--kt-plum)}
+.kt-stats{box-shadow:0 10px 26px rgba(36,22,54,.08)}
+.kt-stat:nth-child(1){background:var(--kt-emerald-soft)}
+.kt-stat:nth-child(2){background:var(--kt-gold-soft)}
+.kt-stat:nth-child(3){background:var(--kt-coral-soft)}
+.kt-stat:nth-child(4){background:var(--kt-violet-soft)}
+.kt-stat strong{color:var(--kt-plum);background:none;-webkit-text-fill-color:currentColor}
+/* page heads, CTA, footer — deep plum like aitopia strip/shelf */
+.kt-page-head{background:
+  radial-gradient(420px 300px at 94% -10%,rgba(253,164,175,.4),transparent 62%),
+  radial-gradient(380px 280px at 2% 115%,rgba(167,243,208,.35),transparent 62%),
+  linear-gradient(150deg,var(--kt-plum),var(--kt-plum2));color:#f5efff;border-radius:0 0 36px 36px}
+.kt-page-head h1{color:#fff}
+.kt-page-head p,.kt-page-head .lead{color:#e9e2f7}
+.kt-page-head a{color:#fbbf24}
+.kt-cta{background:linear-gradient(140deg,var(--kt-plum),var(--kt-plum2));border-radius:26px}
+.kt-footer{background:linear-gradient(180deg,var(--kt-plum2),var(--kt-plum));border-radius:36px 36px 0 0}
+.form-control:focus,.form-select:focus{border-color:var(--kt-violet);box-shadow:0 0 0 4px rgba(109,40,217,.18)}
+.kt-service-pick-grid input:checked+label{background:var(--kt-violet-soft);border-color:var(--kt-violet)}
+::selection{background:var(--kt-gold-soft)}
+@media(max-width:575.98px){.kt-header{margin:8px 8px 0}.kt-featured-card{box-shadow:7px 7px 0 var(--kt-violet-soft),14px 14px 0 var(--kt-gold-soft)}}
