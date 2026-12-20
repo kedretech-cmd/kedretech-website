@@ -1,5 +1,5 @@
 {
-  "background_color": "#0F2733",
+  "background_color": "#fff8ec",
   "categories": [
     "business",
     "productivity"
@@ -69,5 +69,5 @@
     }
   ],
   "start_url": "/?source=pwa",
-  "theme_color": "#0F2733"
+  "theme_color": "#1d1033"
 }

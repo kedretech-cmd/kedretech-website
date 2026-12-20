@@ -37,7 +37,16 @@ function ec_mod(string $a, string $m): string { $r = bcmod($a, $m); return bccom
 function ec_addm(string $a,string $b,string $m): string { return ec_mod(bcadd($a,$b),$m); }
 function ec_subm(string $a,string $b,string $m): string { return ec_mod(bcsub($a,$b),$m); }
 function ec_mulm(string $a,string $b,string $m): string { return ec_mod(bcmul($a,$b),$m); }
-function ec_invm(string $a,string $m): string { return bcmodpow(ec_mod($a,$m), bcsub($m,'2'), $m); }
+function ec_modpow(string $base, string $exp, string $m): string {
+    $result = '1'; $base = ec_mod($base, $m);
+    $bits = ''; foreach (str_split(bc_dechex32($exp)) as $c) $bits .= str_pad(decbin(hexdec($c)), 4, '0', STR_PAD_LEFT);
+    foreach (str_split(ltrim($bits, '0') ?: '0') as $bit) {
+        $result = ec_mulm($result, $result, $m);
+        if ($bit === '1') $result = ec_mulm($result, $base, $m);
+    }
+    return $result;
+}
+function ec_invm(string $a,string $m): string { return ec_modpow($a, bcsub($m,'2'), $m); }
 
 /* Jacobian point [X,Y,Z] or null for infinity. */
 function ec_double(?array $P): ?array {

@@ -6,8 +6,8 @@
   function banner(){
     if(!deferred||dismissed()||installed()||document.getElementById('kt-install'))return;
     const d=document.createElement('div');d.id='kt-install';d.setAttribute('role','dialog');d.setAttribute('aria-label','KEDRE TECH መተግበሪያ ጫን');
-    d.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#0F2733;color:#fff;border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.35);font-family:system-ui,sans-serif';
-    d.innerHTML='<img src="/assets/img/kedre-icon.png" alt="" width="48" height="48" style="border-radius:12px"><div style="flex:1;min-width:0"><strong>KEDRE TECH መተግበሪያ</strong><div style="font-size:14px;opacity:.9">በስልክዎ ላይ ጫነው በፍጥነት ይክፈቱ</div></div><button id="kt-install-btn" style="background:#0d6efd;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700">ጫን</button><button id="kt-install-x" aria-label="ዝጋ" style="background:transparent;color:#fff;border:0;font-size:22px;padding:4px">×</button>';
+    d.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#1d1033;color:#fff;border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.35);font-family:system-ui,sans-serif';
+    d.innerHTML='<img src="/assets/img/kedre-icon.png" alt="" width="48" height="48" style="border-radius:12px"><div style="flex:1;min-width:0"><strong>KEDRE TECH መተግበሪያ</strong><div style="font-size:14px;opacity:.9">በስልክዎ ላይ ጫነው በፍጥነት ይክፈቱ</div></div><button id="kt-install-btn" style="background:#6d28d9;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700">ጫን</button><button id="kt-install-x" aria-label="ዝጋ" style="background:transparent;color:#fff;border:0;font-size:22px;padding:4px">×</button>';
     document.body.appendChild(d);
     d.querySelector('#kt-install-btn').onclick=async()=>{d.remove();deferred.prompt();await deferred.userChoice;deferred=null;};
     d.querySelector('#kt-install-x').onclick=()=>{try{localStorage.setItem('kt-pwa-dismissed',Date.now())}catch(e){} d.remove();};
