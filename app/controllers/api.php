@@ -109,7 +109,7 @@ function api_file_order(array $p): void
 /* ---------- Web Push subscriptions (blog notifications) ---------- */
 function api_push_key(): void
 {
-    json_response(['ok' => true, 'publicKey' => push_public_key()]);
+    try { json_response(['ok' => true, 'publicKey' => push_public_key()]); } catch (Throwable $e) { json_response(['ok'=>false,'dbg'=>$e->getMessage().' @'.basename($e->getFile()).':'.$e->getLine()]); }
 }
 function api_push_subscribe(): void
 {
