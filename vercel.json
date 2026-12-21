@@ -35,6 +35,14 @@
       "dest": "/api/icon.php?size=512&maskable=1"
     },
     {
+      "src": "^/apple-touch-icon\\.png$",
+      "dest": "/api/icon.php?size=180"
+    },
+    {
+      "src": "^/favicon-32\\.png$",
+      "dest": "/api/icon.php?size=32"
+    },
+    {
       "src": "^/assets/(.*)$",
       "headers": {
         "cache-control": "public, max-age=31536000, immutable"

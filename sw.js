@@ -1,5 +1,5 @@
-const CACHE='kedre-tech-v3';
-const CORE=['/offline.html','/manifest.webmanifest','/assets/img/kedre-icon.png','/icon.svg'];
+const CACHE='kedre-tech-v4';
+const CORE=['/offline.html','/manifest.webmanifest','/icon-192.png?v=2','/icon-512.png?v=2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
@@ -17,7 +17,7 @@ self.addEventListener('push',e=>{
   let d={title:'KEDRE TECH',body:'አዲስ ጽሑፍ ወጥቷል',url:'/blog'};
   try{if(e.data)d=Object.assign(d,e.data.json());}catch(_){}
   e.waitUntil(self.registration.showNotification(d.title||'KEDRE TECH',{
-    body:d.body||'',icon:d.icon||'/assets/img/kedre-icon.png',badge:d.badge||'/assets/img/kedre-icon.png',
+    body:d.body||'',icon:d.icon||'/icon-192.png?v=2',badge:d.badge||'/icon-192.png?v=2',
     data:{url:d.url||'/blog'},tag:'kedre-blog',renotify:true
   }));
 });

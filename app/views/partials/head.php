@@ -43,8 +43,8 @@ $canonical = $page['canonical'] ?? null;
 <?php endif; ?>
 <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
 <meta name="base-path" content="<?= e(base_path()) ?>">
-<link rel="icon" type="image/png" sizes="32x32" href="<?= e(url('assets/img/favicon-32.png')) ?>">
-<link rel="apple-touch-icon" href="<?= e(url('assets/img/apple-touch-icon.png')) ?>">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <link rel="preload" href="<?= e(url('assets/fonts/onest-latin-wght-normal.woff2')) ?>" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

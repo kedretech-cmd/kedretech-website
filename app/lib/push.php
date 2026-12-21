@@ -214,7 +214,7 @@ function push_broadcast(string $title, string $body, string $url): array
     [$pub, $priv] = push_vapid_keys();
     if ($pub === '' || $priv === '') return [0, 0, 0];
     $payload = json_encode(['title' => $title, 'body' => $body, 'url' => $url,
-                            'icon' => '/assets/img/kedre-icon.png', 'badge' => '/assets/img/kedre-icon.png'],
+                            'icon' => '/icon-192.png?v=2', 'badge' => '/icon-192.png?v=2'],
                            JSON_UNESCAPED_UNICODE);
     $sent = $failed = $removed = 0;
     foreach (rows('SELECT id, endpoint, p256dh, auth FROM push_subscriptions ORDER BY id LIMIT 2000') as $sub) {
