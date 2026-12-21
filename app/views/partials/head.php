@@ -9,7 +9,7 @@ $canonical = $page['canonical'] ?? null;
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title><?= e($title) ?></title>
 <meta name="description" content="<?= e(excerpt($desc, 160)) ?>">
-<?php if (!empty($page['noindex'])): ?><meta name="robots" content="noindex, nofollow">
+<?php if (!empty($page['noindex'])): ?><meta name="robots" content="noindex, follow">
 <?php else: ?><meta name="robots" content="index, follow, max-image-preview:large">
 <?php endif; ?>
 <?php if ($canonical): ?><link rel="canonical" href="<?= e($canonical) ?>">
