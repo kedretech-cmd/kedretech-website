@@ -50,6 +50,7 @@ function start_secure_session(): void
 
 function send_security_headers(): void
 {
+    if (!headers_sent()) header_remove('X-Powered-By');
     if (headers_sent()) return;
     header('X-Content-Type-Options: nosniff');
     header('X-Frame-Options: SAMEORIGIN');

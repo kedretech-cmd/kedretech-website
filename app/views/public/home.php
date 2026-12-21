@@ -69,7 +69,7 @@ $stepIcons = ['bi-send', 'bi-search', 'bi-vector-pen', 'bi-rocket-takeoff'];
     <article class="card kt-ui-card kt-featured-card overflow-hidden">
       <div class="row g-0">
         <div class="col-lg-7">
-          <a class="kt-featured-media" href="<?= e(url('/blog/' . $featuredPost['slug'])) ?>" tabindex="-1" aria-hidden="true"><?= post_cover($featuredPost) ?></a>
+          <a class="kt-featured-media" href="<?= e(url('/blog/' . $featuredPost['slug'])) ?>" tabindex="-1" aria-hidden="true"><?= post_cover($featuredPost, true) ?></a>
         </div>
         <div class="col-lg-5 d-flex">
           <div class="card-body kt-featured-body d-flex flex-column justify-content-center">

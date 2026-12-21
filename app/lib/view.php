@@ -75,7 +75,7 @@ function site_schema_graph(): array
                 'email' => $email,
                 'telephone' => $phone,
                 'address' => $address,
-                'sameAs' => array_values(array_filter(['https://t.me/kedretech', 'https://www.linkedin.com/in/kedre', setting('social_facebook'), setting('social_instagram'), setting('social_youtube')])),
+                'sameAs' => array_values(array_filter(['https://t.me/kedretech', 'https://www.linkedin.com/in/kedre', 'https://facebook.com/kedretech', setting('social_instagram'), setting('social_youtube')])),
             ],
             [
                 '@type' => 'WebSite',
@@ -153,7 +153,8 @@ function post_cover(array $p, bool $eager = false): string
 {
     $src = !empty($p['featured_image']) ? $p['featured_image'] : 'assets/img/blog-placeholder.webp';
     $alt = !empty($p['featured_image']) ? ($p['image_alt'] ?: $p['title']) : '';
-    return '<img src="' . e(media($src)) . '" alt="' . e($alt) . '" width="1600" height="900"' . ($eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"') . '>';
+    $u = media($src);
+    return '<img src="' . e($u . '?w=800') . '" srcset="' . e($u . '?w=400') . ' 400w, ' . e($u . '?w=800') . ' 800w, ' . e($u) . ' 1600w" sizes="(max-width: 768px) 100vw, 800px" alt="' . e($alt) . '" width="1600" height="900"' . ($eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"') . '>';
 }
 
 /** Technology list as readable text: "React Native, TypeScript, Node.js". */
