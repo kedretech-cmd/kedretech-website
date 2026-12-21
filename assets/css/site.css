@@ -967,3 +967,9 @@ main>.kt-section:nth-of-type(even){background:linear-gradient(180deg,#ecfdf5,#ff
 .kt-service-pick-grid input:checked+label{background:var(--kt-violet-soft);border-color:var(--kt-violet)}
 ::selection{background:var(--kt-gold-soft)}
 @media(max-width:575.98px){.kt-header{margin:8px 8px 0}.kt-featured-card{box-shadow:7px 7px 0 var(--kt-violet-soft),14px 14px 0 var(--kt-gold-soft)}}
+
+/* Footer brand on dark plum (2026-12-21): aitopia layer set .kt-brand-name
+   to plum for the cream header, which made the footer wordmark nearly
+   invisible on the dark footer. Restore light footer brand text. */
+.kt-footer .kt-brand-name{color:#fff}
+.kt-footer .kt-brand-name small{color:#e9e2f7}
