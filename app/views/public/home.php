@@ -164,7 +164,7 @@ $stepIcons = ['bi-send', 'bi-search', 'bi-vector-pen', 'bi-rocket-takeoff'];
         <h2 id="work-h">Selected work</h2>
         <p>Websites, web applications and mobile apps we have designed and built.</p>
       </div>
-      <a class="btn btn-outline-primary" href="<?= e(url('/portfolio')) ?>">See the full portfolio</a>
+      <a class="btn btn-outline-primary" href="<?= e(url('/portfolio')) ?>">See our website portfolio</a>
     </div>
     <div class="row g-4">
       <?php foreach ($projects as $i => $p): ?>
@@ -257,7 +257,7 @@ $stepIcons = ['bi-send', 'bi-search', 'bi-vector-pen', 'bi-rocket-takeoff'];
   <div class="container">
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 kt-section-head mw-100 kt-reveal">
       <div><div class="kt-kicker-line" aria-hidden="true"></div><h2 id="blog-h">From the blog</h2><p>Practical notes on building websites, apps and systems for growing businesses.</p></div>
-      <a class="btn btn-outline-primary" href="<?= e(url('/blog')) ?>">All articles</a>
+      <a class="btn btn-outline-primary" href="<?= e(url('/blog')) ?>">Read all blog articles</a>
     </div>
     <div class="row g-4">
       <?php foreach ($posts as $i => $p): ?>

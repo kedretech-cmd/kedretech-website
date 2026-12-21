@@ -8,6 +8,12 @@ if (PHP_SAPI === 'cli-server') {
     if ($p !== '/' && is_file(__DIR__ . $p) && !str_ends_with($p, '.php')) return false;
 }
 
+// Legacy .html URLs from the old site: permanent redirect to the clean URL
+// so Google consolidates them instead of indexing duplicates.
+$ktLegacy = ['/index.html'=>'/','/home.html'=>'/','/projects.html'=>'/portfolio','/projects'=>'/portfolio','/portfolio.html'=>'/portfolio','/about.html'=>'/about','/contact.html'=>'/contact','/services.html'=>'/services','/blog.html'=>'/blog','/order.html'=>'/order','/privacy.html'=>'/privacy'];
+$ktReqPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+if (isset($ktLegacy[$ktReqPath])) { header('Location: ' . $ktLegacy[$ktReqPath], true, 301); exit; }
+
 require __DIR__ . '/app/bootstrap.php';
 
 $routes = [

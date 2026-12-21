@@ -233,7 +233,7 @@ function site_blog(array $p = []): void
         'title' => $heading === 'Blog' ? 'Blog' : $heading . ' — Blog',
         'description' => 'Practical articles on web development, mobile apps, design and engineering from the KEDRE TECH team.',
         'canonical' => abs_url($search !== '' ? '/blog' : $canon . ($pg['page'] > 1 ? '?page=' . $pg['page'] : '')),
-        'noindex' => $search !== '' || str_starts_with($path, '/blog/tag/'),
+        'noindex' => $search !== '' || str_starts_with($path, '/blog/tag/') || str_starts_with($path, '/blog/category/'),
     ]);
 }
 
@@ -312,7 +312,6 @@ function site_sitemap(): void
         ['/blog', $blogMod, '0.7', []],
         ['/about', $setMod, '0.6', []],
         ['/contact', $setMod, '0.6', []],
-        ['/order', $svcMod, '0.7', []],
         ['/privacy', null, '0.2', []],
     ];
     foreach (rows('SELECT slug, title, image_path, updated_at FROM services WHERE is_published = 1 ORDER BY sort_order') as $r) {
@@ -327,9 +326,6 @@ function site_sitemap(): void
     }
     foreach (rows("SELECT slug, title, featured_image, GREATEST(updated_at, published_at) m FROM blog_posts WHERE status = 'published' AND published_at <= NOW() ORDER BY published_at DESC") as $r) {
         $urls[] = ['/blog/' . $r['slug'], $r['m'], '0.6', $r['featured_image'] ? [[$r['featured_image'], $r['title']]] : []];
-    }
-    foreach (rows("SELECT c.slug, MAX(GREATEST(p.updated_at, p.published_at)) m FROM blog_categories c JOIN blog_posts p ON p.category_id = c.id AND p.status = 'published' AND p.published_at <= NOW() GROUP BY c.id, c.slug") as $r) {
-        $urls[] = ['/blog/category/' . $r['slug'], $r['m'], '0.4', []];
     }
 
     header('Content-Type: application/xml; charset=utf-8');

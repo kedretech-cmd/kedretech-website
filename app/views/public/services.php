@@ -32,4 +32,12 @@
   </div>
 </section>
 <?php endif; ?>
+<section class="kt-section" aria-labelledby="explore-h">
+  <div class="container text-center">
+    <h2 id="explore-h">Explore our work and ideas</h2>
+    <p class="lead mt-3">See real websites and apps we have built, and read practical guides for your business.</p>
+    <p class="mt-4"><a class="btn btn-primary btn-lg me-2" href="<?= e(url('/portfolio')) ?>">See our website portfolio</a>
+    <a class="btn btn-outline-primary btn-lg" href="<?= e(url('/blog')) ?>">Read our business blog</a></p>
+  </div>
+</section>
 <?= partial('cta') ?>
