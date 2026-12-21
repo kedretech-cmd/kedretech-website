@@ -312,6 +312,7 @@ function site_sitemap(): void
         ['/blog', $blogMod, '0.7', []],
         ['/about', $setMod, '0.6', []],
         ['/contact', $setMod, '0.6', []],
+        ['/order', $svcMod, '0.7', []],
         ['/privacy', null, '0.2', []],
     ];
     foreach (rows('SELECT slug, title, image_path, updated_at FROM services WHERE is_published = 1 ORDER BY sort_order') as $r) {
