@@ -217,7 +217,7 @@ function admin_content_post_save(): void
         'image_alt' => mb_substr((string)input('image_alt'), 0, 255) ?: null,
         'status' => $status,
         'is_featured' => input('is_featured') ? 1 : 0,
-        'read_minutes' => max(1, min(60, (int)ceil(str_word_count(strip_tags($content)) / 220))),
+        'read_minutes' => max(1, min(60, (int)ceil(count_words_unicode($content) / 200))),
         'seo_title' => mb_substr((string)input('seo_title'), 0, 160) ?: null,
         'seo_description' => mb_substr((string)input('seo_description'), 0, 300) ?: null,
         'links' => mb_substr(trim((string)($_POST['links'] ?? '')), 0, 3000) ?: null,

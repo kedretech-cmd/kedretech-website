@@ -8,7 +8,7 @@
       </ol></nav>
       <?php if ($post['status'] !== 'published'): ?><p class="badge text-bg-warning">Draft preview — not visible to the public</p><?php endif; ?>
       <h1><?= e($post['title']) ?></h1>
-      <p class="kt-meta mb-0"><?= e(fmt_date($post['published_at'] ?: $post['created_at'], 'j F Y')) ?> · <?= (int)$post['read_minutes'] ?> min read<?= $post['author'] ? ' · ' . e($post['author']) : '' ?></p>
+      <p class="kt-meta mb-0"><?= e(fmt_date($post['published_at'] ?: $post['created_at'], 'j F Y')) ?> · <?= read_minutes_for($post) ?> min read<?= $post['author'] ? ' · ' . e($post['author']) : '' ?></p>
     </div>
   </header>
   <div class="container py-5" style="max-width: 820px">
@@ -46,7 +46,7 @@
   <div class="container">
     <h2 class="mb-4">Keep reading</h2>
     <div class="row g-4"><?php foreach ($related as $ri => $r): ?>
-      <div class="col-md-4"><?= partial('post_card', ['p' => $r + ['category' => null, 'featured_image' => $r['featured_image'] ?? null, 'image_alt' => $r['image_alt'] ?? null], 'i' => $ri, 'long' => 120, 'meta' => fmt_date($r['published_at']) . ' · ' . (int)$r['read_minutes'] . ' min']) ?></div>
+      <div class="col-md-4"><?= partial('post_card', ['p' => $r + ['category' => null, 'featured_image' => $r['featured_image'] ?? null, 'image_alt' => $r['image_alt'] ?? null], 'i' => $ri, 'long' => 120, 'meta' => fmt_date($r['published_at']) . ' · ' . read_minutes_for($r) . ' min']) ?></div>
     <?php endforeach; ?></div>
   </div>
 </section>

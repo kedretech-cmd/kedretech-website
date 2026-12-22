@@ -67,7 +67,7 @@ foreach ($posts as $p) {
         'excerpt' => mb_substr($p['summary'], 0, 500), 'content' => $p['body'],
         'featured_image' => $p['image'], 'image_alt' => mb_substr((string)$p['image_alt'], 0, 255),
         'status' => 'published', 'published_at' => $p['published_at'],
-        'read_minutes' => max(1, (int)round(mb_strlen($p['body']) / 900)),
+        'read_minutes' => max(1, min(60, (int)ceil(count_words_unicode($p['body']) / 200))),
         'is_featured' => (int)$p['featured'],
         'seo_title' => mb_substr((string)$p['seo_title'], 0, 160),
         'seo_description' => mb_substr((string)$p['seo_description'], 0, 300),

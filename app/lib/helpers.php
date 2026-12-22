@@ -303,6 +303,26 @@ function pairs(?string $text): array
     return $out;
 }
 
+/** Word count that also counts Amharic (str_word_count only sees ASCII letters). */
+function count_words_unicode(string $text): int
+{
+    $text = strip_tags($text);
+    return preg_match_all('/[\p{L}\p{N}]+/u', $text) ?: 0;
+}
+
+/** Reading time in minutes, recomputed from the article so older Amharic
+    posts stored as "1 min" (ASCII-only word count) show a true figure. */
+function read_minutes_for(array $p): int
+{
+    if (!empty($p['content'])) {
+        return max(1, min(60, (int)ceil(count_words_unicode((string)$p['content']) / 200)));
+    }
+    if (!empty($p['content_chars'])) {
+        return max(1, min(60, (int)ceil((int)$p['content_chars'] / 1150)));
+    }
+    return max(1, (int)($p['read_minutes'] ?? 1));
+}
+
 function fmt_date(?string $dt, string $format = 'j M Y'): string
 {
     if (!$dt) return '—';

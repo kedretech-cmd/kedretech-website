@@ -23,13 +23,13 @@ function site_home(): void
     $faqs = rows('SELECT * FROM faqs WHERE is_published = 1 ORDER BY sort_order, id LIMIT 12');
     // Featured article under the hero: newest Featured post from the last 24 hours
     // (the daily evening post rotates it), else newest Featured overall, else newest published
-    $featuredPost = row("SELECT p.id, p.title, p.slug, p.excerpt, p.published_at, p.read_minutes, p.featured_image, p.image_alt, p.is_featured, c.name AS category
+    $featuredPost = row("SELECT p.id, p.title, p.slug, p.excerpt, p.published_at, p.read_minutes, CHAR_LENGTH(p.content) AS content_chars, p.featured_image, p.image_alt, p.is_featured, c.name AS category
                    FROM blog_posts p LEFT JOIN blog_categories c ON c.id = p.category_id
                    WHERE p.status = 'published' AND p.published_at <= NOW()
                    ORDER BY (p.is_featured = 1 AND p.published_at >= NOW() - INTERVAL 24 HOUR) DESC,
                             p.is_featured DESC, p.published_at DESC, p.id DESC LIMIT 1");
     // "From the blog" below: latest articles, excluding the featured one shown under the hero
-    $posts = rows("SELECT p.title, p.slug, p.excerpt, p.published_at, p.read_minutes, p.featured_image, p.image_alt, p.is_featured, c.name AS category
+    $posts = rows("SELECT p.title, p.slug, p.excerpt, p.published_at, p.read_minutes, CHAR_LENGTH(p.content) AS content_chars, p.featured_image, p.image_alt, p.is_featured, c.name AS category
                    FROM blog_posts p LEFT JOIN blog_categories c ON c.id = p.category_id
                    WHERE p.status = 'published' AND p.published_at <= NOW() AND p.id <> ? ORDER BY p.published_at DESC, p.id DESC LIMIT 3",
                    [(int)($featuredPost['id'] ?? 0)]);
@@ -62,7 +62,7 @@ function site_service(array $p): void
     if (!$s) abort(404);
     $projects = portfolio_with_covers('p.service_id = ?', [$s['id']], 'LIMIT 3');
     $others = rows('SELECT slug, title, icon, short_description FROM services WHERE is_published = 1 AND id <> ? ORDER BY sort_order LIMIT 3', [$s['id']]);
-    $posts = rows("SELECT title, slug, excerpt, published_at, read_minutes, featured_image, image_alt FROM blog_posts WHERE status = 'published' AND published_at <= NOW() ORDER BY published_at DESC LIMIT 3");
+    $posts = rows("SELECT title, slug, excerpt, published_at, read_minutes, CHAR_LENGTH(content) AS content_chars, featured_image, image_alt FROM blog_posts WHERE status = 'published' AND published_at <= NOW() ORDER BY published_at DESC LIMIT 3");
     $schema = [[
         '@context' => 'https://schema.org', '@type' => 'Service', 'name' => $s['title'], 'description' => $s['short_description'],
         'provider' => ['@id' => canonical_url('/') . '#organization'], 'areaServed' => ['@type' => 'Country', 'name' => 'Ethiopia'], 'url' => canonical_url('/services/' . $s['slug']),
@@ -254,7 +254,7 @@ function site_post(array $p): void
     }
     $tags = rows('SELECT t.name, t.slug FROM blog_tags t JOIN blog_post_tags pt ON pt.tag_id = t.id WHERE pt.post_id = ? ORDER BY t.name', [$post['id']]);
     $moreLinks = post_links($post['links'] ?? '');
-    $related = rows("SELECT title, slug, excerpt, published_at, read_minutes, featured_image, image_alt FROM blog_posts WHERE status = 'published' AND published_at <= NOW() AND id <> ?
+    $related = rows("SELECT title, slug, excerpt, published_at, read_minutes, CHAR_LENGTH(content) AS content_chars, featured_image, image_alt FROM blog_posts WHERE status = 'published' AND published_at <= NOW() AND id <> ?
                      ORDER BY (category_id <=> ?) DESC, published_at DESC LIMIT 3", [$post['id'], $post['category_id']]);
     $org = ['@id' => canonical_url('/') . '#organization'];
     $canonicalPost = canonical_url('/blog/' . $post['slug']);

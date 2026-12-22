@@ -75,7 +75,7 @@ $stepIcons = ['bi-send', 'bi-search', 'bi-vector-pen', 'bi-rocket-takeoff'];
           <div class="card-body kt-featured-body d-flex flex-column justify-content-center">
             <p class="kt-featured-kicker mb-2"><i class="bi bi-star-fill" aria-hidden="true"></i> ተለይቶ የቀረበ ጽሑፍ <span lang="en">· Featured post</span></p>
             <h2 id="featured-post-h" class="kt-featured-title"><a href="<?= e(url('/blog/' . $featuredPost['slug'])) ?>"><?= e($featuredPost['title']) ?></a></h2>
-            <p class="kt-meta mb-2"><?= e(($featuredPost['category'] ?? '') ?: 'Article') ?> · <?= e(fmt_date($featuredPost['published_at'])) ?> · <?= (int)$featuredPost['read_minutes'] ?> min read</p>
+            <p class="kt-meta mb-2"><?= e(($featuredPost['category'] ?? '') ?: 'Article') ?> · <?= e(fmt_date($featuredPost['published_at'])) ?> · <?= read_minutes_for($featuredPost) ?> min read</p>
             <p class="card-text"><?= e(excerpt($featuredPost['excerpt'], 220)) ?></p>
             <p class="mb-0 mt-2"><a class="btn btn-primary" href="<?= e(url('/blog/' . $featuredPost['slug'])) ?>">ጽሑፉን ያንብቡ <span lang="en">· Read the article</span> <i class="bi bi-arrow-right" aria-hidden="true"></i></a></p>
           </div>
