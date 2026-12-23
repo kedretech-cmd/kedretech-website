@@ -108,7 +108,7 @@ $ktPath = request_path();
 $ktCacheable = in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)
     && !isset($_COOKIE['kt_session'])
     && !isset($_GET['q'])
-    && (bool)preg_match('~^(/|/services(/[^/]+)?|/portfolio(/[^/]+)?|/about|/contact|/blog|/blog/[^/]+|/blog/(category|tag)/[^/]+|/privacy)$~', $ktPath);
+    && (bool)preg_match('~^(/|/services(/[^/]+)?|/portfolio(/[^/]+)?|/about|/contact|/blog|/blog/[^/]+|/blog/(category|tag)/[^/]+|/privacy|/order)$~', $ktPath);
 if (!$ktCacheable) start_secure_session();
 send_security_headers();
 if ($ktCacheable && !headers_sent()) {

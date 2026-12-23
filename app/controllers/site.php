@@ -48,7 +48,7 @@ function site_services(): void
     $services = published_services();
     $pricingFaqs = rows("SELECT question, answer FROM faqs WHERE is_published = 1 AND (question LIKE '%price%' OR question LIKE '%cost%' OR question LIKE '%quote%') ORDER BY sort_order, id LIMIT 4");
     render('public/services', compact('services', 'pricingFaqs'), 'public', [
-        'title' => 'Services',
+        'title' => 'Website, App & ERP Services in Ethiopia',
         'description' => 'Website development, web applications, e-commerce, ERP solutions, graphic design, video editing, data entry, software installation and custom software from KEDRE TECH in Addis Ababa.',
         'canonical' => abs_url('/services'),
     ]);
@@ -68,8 +68,8 @@ function site_service(array $p): void
         'provider' => ['@id' => canonical_url('/') . '#organization'], 'areaServed' => ['@type' => 'Country', 'name' => 'Ethiopia'], 'url' => canonical_url('/services/' . $s['slug']),
     ], breadcrumb_schema([['Services', '/services'], [$s['title'], '/services/' . $s['slug']]])];
     render('public/service', compact('s', 'projects', 'others', 'posts'), 'public', [
-        'title' => $s['seo_title'] ?: $s['title'],
-        'description' => $s['seo_description'] ?: $s['short_description'],
+        'title' => $s['seo_title'] ?: $s['title'] . ' in Ethiopia',
+        'description' => $s['seo_description'] ?: ($s['short_description'] . ' By KEDRE TECH in Addis Ababa, Ethiopia.'),
         'canonical' => abs_url('/services/' . $s['slug']),
         'image' => $s['image_path'] ? abs_url($s['image_path']) : null,
         'schema' => $schema,
@@ -94,8 +94,8 @@ function site_portfolio(): void
     $projects = portfolio_with_covers($where, $params, "LIMIT {$pg['per']} OFFSET {$pg['offset']}");
     $canonQuery = array_filter(['category' => $cat ?: null, 'page' => $pg['page'] > 1 ? $pg['page'] : null]);
     render('public/portfolio', compact('projects', 'categories', 'cat', 'pg'), 'public', [
-        'title' => ($cat ? $cat . ' projects' : 'Portfolio') . ($pg['page'] > 1 ? ' — page ' . $pg['page'] : ''),
-        'description' => 'Websites, web applications and mobile apps designed and built by KEDRE TECH.',
+        'title' => ($cat ? $cat . ' projects in Ethiopia' : 'Our Work — Websites & Apps Built in Ethiopia') . ($pg['page'] > 1 ? ' — page ' . $pg['page'] : ''),
+        'description' => 'Websites, web applications and mobile apps designed and built by KEDRE TECH in Addis Ababa, Ethiopia — see real projects and live results.',
         'canonical' => abs_url('/portfolio' . ($canonQuery ? '?' . http_build_query($canonQuery) : '')),
     ]);
 }
@@ -109,8 +109,8 @@ function site_project(array $p): void
     $project['cover_alt'] = $images[0]['alt_text'] ?? null;
     $more = portfolio_with_covers('p.id <> ?', [$project['id']], 'LIMIT 3');
     render('public/project', compact('project', 'images', 'more'), 'public', [
-        'title' => $project['title'],
-        'description' => $project['summary'],
+        'title' => $project['title'] . ' — Project by KEDRE TECH Ethiopia',
+        'description' => $project['summary'] . ' Designed and built by KEDRE TECH in Addis Ababa, Ethiopia.',
         'canonical' => abs_url('/portfolio/' . $project['slug']),
         'image' => $project['cover'] ? abs_url($project['cover']) : null,
         'schema' => [breadcrumb_schema([['Portfolio', '/portfolio'], [$project['title'], '/portfolio/' . $project['slug']]])],
@@ -122,7 +122,7 @@ function site_about(): void
     $stats = pairs(setting('stats'));
     $services = published_services();
     render('public/about', compact('stats', 'services'), 'public', [
-        'title' => 'About us',
+        'title' => 'About KEDRE TECH — Digital Company in Addis Ababa',
         'description' => excerpt(setting('about_intro'), 160),
         'canonical' => abs_url('/about'),
     ]);
@@ -131,7 +131,7 @@ function site_about(): void
 function site_contact(): void
 {
     render('public/contact', [], 'public', [
-        'title' => 'Contact',
+        'title' => 'Contact KEDRE TECH in Addis Ababa, Ethiopia',
         'description' => 'Call, message on Telegram or send us a message. KEDRE TECH, Addis Ababa, Ethiopia.',
         'canonical' => abs_url('/contact'),
     ]);
@@ -230,7 +230,7 @@ function site_blog(array $p = []): void
                    WHERE $w ORDER BY p.published_at DESC, p.id DESC LIMIT {$pg['per']} OFFSET {$pg['offset']}", $params);
     $categories = rows("SELECT c.name, c.slug, COUNT(p.id) n FROM blog_categories c JOIN blog_posts p ON p.category_id = c.id AND p.status = 'published' GROUP BY c.id, c.name, c.slug ORDER BY c.name");
     render('public/blog', compact('posts', 'categories', 'heading', 'search', 'pg', 'filter'), 'public', [
-        'title' => $heading === 'Blog' ? 'Blog' : $heading . ' — Blog',
+        'title' => $heading === 'Blog' ? 'የቴክና የንግድ ብሎግ — Blog' : $heading . ' — Blog',
         'description' => 'Practical articles on web development, mobile apps, design and engineering from the KEDRE TECH team.',
         'canonical' => abs_url($search !== '' ? '/blog' : $canon . ($pg['page'] > 1 ? '?page=' . $pg['page'] : '')),
         'noindex' => $search !== '' || str_starts_with($path, '/blog/tag/') || str_starts_with($path, '/blog/category/'),
