@@ -4,7 +4,7 @@
   <div class="container">
     <div class="row g-4 g-lg-5">
       <div class="col-lg-5">
-        <div class="kt-panel mb-4">
+        <div class="kt-panel">
           <?php foreach ($methods as [$key, $label, $show, $ic, $href, $web]): if ($key === 'sms') continue; ?>
             <div class="kt-contact-row"><i class="bi <?= e($ic) ?>" aria-hidden="true"></i><div>
               <strong><?= $key === 'call' ? 'Phone — call or text' : e($label) ?></strong>
@@ -17,15 +17,6 @@
           <?php if (is_staff() && !setting('contact_street')): ?><div class="kt-contact-row"><i class="bi bi-pencil-square" aria-hidden="true"></i><div><strong>Street address — placeholder (staff only)</strong><span class="small">Add your street address in <a href="<?= e(url('/admin/settings', ['tab' => 'contact'])) ?>">Admin → Settings → Contact</a>. Visitors don’t see this note.</span></div></div><?php endif; ?>
           <?php if ($h = setting('contact_hours')): ?><div class="kt-contact-row"><i class="bi bi-clock" aria-hidden="true"></i><div><strong>Working hours</strong><?= e($h) ?></div></div><?php endif; ?>
         </div>
-        <?php if ($social = social_links()): ?>
-          <h2 class="h6 mb-2">Follow us</h2>
-          <ul class="kt-follow kt-follow-light mb-4">
-            <?php foreach ($social as $so): ?><li><a href="<?= e($so['url']) ?>" target="_blank" rel="noopener"><i class="bi <?= e($so['icon']) ?>" aria-hidden="true"></i><span><strong><?= e($so['label']) ?></strong><small><?= e($so['display']) ?></small></span><span class="visually-hidden"> (opens in a new tab)</span></a></li>
-            <?php endforeach; ?></ul>
-        <?php endif; ?>
-        <?php if ($map): ?>
-          <iframe class="kt-map" title="Map showing <?= e($map) ?>" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=<?= e(rawurlencode($map)) ?>&amp;output=embed"></iframe>
-        <?php endif; ?>
       </div>
       <div class="col-lg-7">
         <div class="kt-panel" id="contact-form">
@@ -73,5 +64,22 @@
         </div>
       </div>
     </div>
+    <?php $social = social_links(); if ($social || $map): ?>
+    <div class="row g-4 g-lg-5 mt-1">
+      <?php if ($social): ?>
+      <div class="col-lg-5">
+        <h2 class="h6 mb-2">Follow us</h2>
+        <ul class="kt-follow kt-follow-light">
+          <?php foreach ($social as $so): ?><li><a href="<?= e($so['url']) ?>" target="_blank" rel="noopener"><i class="bi <?= e($so['icon']) ?>" aria-hidden="true"></i><span><strong><?= e($so['label']) ?></strong><small><?= e($so['display']) ?></small></span><span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <?php endforeach; ?></ul>
+      </div>
+      <?php endif; ?>
+      <?php if ($map): ?>
+      <div class="<?= $social ? 'col-lg-7' : 'col-12' ?>">
+        <iframe class="kt-map" title="Map showing <?= e($map) ?>" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=<?= e(rawurlencode($map)) ?>&amp;output=embed"></iframe>
+      </div>
+      <?php endif; ?>
+    </div>
+    <?php endif; ?>
   </div>
 </section>
