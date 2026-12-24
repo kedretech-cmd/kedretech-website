@@ -9,9 +9,10 @@
       <p class="kt-tech mt-auto"><i class="bi bi-cpu" aria-hidden="true"></i> <span class="visually-hidden">Technologies: </span><?= e(tech_list($p['technologies'], 4)) ?></p>
     <?php endif; ?>
   </div>
-  <?php if (!empty($p['live_url'])): ?>
-  <div class="card-footer bg-transparent">
+  <div class="card-footer bg-transparent d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <a class="kt-live-link kt-above mt-0" href="<?= e(url('/portfolio/' . $p['slug'])) ?>">View case study <i class="bi bi-arrow-right" aria-hidden="true"></i><span class="visually-hidden">: <?= e($p['title']) ?></span></a>
+    <?php if (!empty($p['live_url'])): ?>
     <a class="kt-live-link kt-above mt-0" href="<?= e($p['live_url']) ?>" target="_blank" rel="noopener">Live preview <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i><span class="visually-hidden"> of <?= e($p['title']) ?> (opens in a new tab)</span></a>
+    <?php endif; ?>
   </div>
-  <?php endif; ?>
 </article>
