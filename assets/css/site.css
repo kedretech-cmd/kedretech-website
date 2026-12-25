@@ -973,3 +973,9 @@ main>.kt-section:nth-of-type(even){background:linear-gradient(180deg,#ecfdf5,#ff
    invisible on the dark footer. Restore light footer brand text. */
 .kt-footer .kt-brand-name{color:#fff}
 .kt-footer .kt-brand-name small{color:#e9e2f7}
+
+/* Home Why -> How join (2026-12-25): both .kt-section paddings stacked
+   into a ~250px empty cream void that looked like a missing section.
+   Tighten just this join to match the other section joins. */
+#why-us{padding-bottom:clamp(2.25rem,1.75rem + 2vw,3.5rem)}
+#process{padding-top:clamp(2.25rem,1.75rem + 2vw,3.5rem)}
