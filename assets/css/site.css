@@ -989,3 +989,8 @@ main>.kt-section:nth-of-type(even){background:linear-gradient(180deg,#ecfdf5,#ff
 .kt-featured-post{padding-block:clamp(1.25rem,1rem + 1.5vw,2rem)}
 .kt-featured-media{aspect-ratio:16/9;height:auto;min-height:0}
 .kt-featured-media img{object-fit:contain}
+/* Same-day follow-up: contain at 16/9 left a blank white strip under the
+   thumbnail inside the card on desktop. Let the pane fill the column
+   height with a soft mist background so the whole thumbnail centres in
+   a finished-looking panel instead. */
+@media(min-width:992px){.kt-featured-media{aspect-ratio:auto;height:100%;background:linear-gradient(160deg,var(--kt-mist,#f3efff),#fff7e8)}}
