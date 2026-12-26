@@ -2,13 +2,16 @@
 /** Shared <head>. Expects $page (title, description, canonical, image, noindex, schema, type) and $css (extra stylesheet). */
 $title = page_title($page['title'] ?? '');
 $desc = $page['description'] ?: setting('seo_description');
+// Pages that pass description_full keep their approved meta text untruncated (home).
+$descMeta = !empty($page['description_full']) ? $desc : excerpt($desc, 160);
+$descSocial = !empty($page['description_full']) ? $desc : excerpt($desc, 200);
 $image = $page['image'] ?: abs_url(setting('og_image', 'assets/img/og-image.jpg'));
 $canonical = $page['canonical'] ?? null;
 ?>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title><?= e($title) ?></title>
-<meta name="description" content="<?= e(excerpt($desc, 160)) ?>">
+<meta name="description" content="<?= e($descMeta) ?>">
 <?php if (!empty($page['noindex'])): ?><meta name="robots" content="noindex, follow">
 <?php else: ?><meta name="robots" content="index, follow, max-image-preview:large">
 <?php endif; ?>
@@ -18,11 +21,11 @@ $canonical = $page['canonical'] ?? null;
 <meta property="og:type" content="<?= e($page['type'] ?? 'website') ?>">
 <meta property="og:site_name" content="<?= e(site_name()) ?>">
 <meta property="og:title" content="<?= e($title) ?>">
-<meta property="og:description" content="<?= e(excerpt($desc, 200)) ?>">
+<meta property="og:description" content="<?= e($descSocial) ?>">
 <meta property="og:image" content="<?= e($image) ?>">
 <meta property="og:image:alt" content="<?= e($page['title'] ?: site_name() . ' — ' . setting('site_tagline')) ?>">
 <meta name="twitter:title" content="<?= e($title) ?>">
-<meta name="twitter:description" content="<?= e(excerpt($desc, 200)) ?>">
+<meta name="twitter:description" content="<?= e($descSocial) ?>">
 <meta name="twitter:image" content="<?= e($image) ?>">
 <meta property="og:locale" content="<?= ($page['lang'] ?? 'en') === 'am' ? 'am_ET' : 'en_US' ?>">
 <meta name="twitter:card" content="summary_large_image">

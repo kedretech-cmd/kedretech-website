@@ -39,7 +39,9 @@ function site_home(): void
             '@type' => 'Question', 'name' => $f['question'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f['answer']]], $faqs)];
     }
     render('public/home', compact('services', 'projects', 'testimonials', 'clients', 'faqs', 'posts', 'featuredPost'), 'public', [
-        'title' => '', 'description' => setting('seo_description'), 'canonical' => abs_url('/'), 'schema' => $schema,
+        'title' => 'Website Development in Ethiopia | Web Design Addis Ababa — KEDRE TECH',
+        'description' => 'KEDRE TECH builds fast business websites, web apps, online stores and ERP in Addis Ababa, Ethiopia. Website design, graphic design, video editing and data entry — free quote, reply in 24h. የድረ-ገጽ አገልግሎት በኢትዮጵያ።',
+        'description_full' => true, 'canonical' => abs_url('/'), 'schema' => $schema,
     ]);
 }
 
@@ -68,7 +70,7 @@ function site_service(array $p): void
         'provider' => ['@id' => canonical_url('/') . '#organization'], 'areaServed' => ['@type' => 'Country', 'name' => 'Ethiopia'], 'url' => canonical_url('/services/' . $s['slug']),
     ], breadcrumb_schema([['Services', '/services'], [$s['title'], '/services/' . $s['slug']]])];
     render('public/service', compact('s', 'projects', 'others', 'posts'), 'public', [
-        'title' => $s['seo_title'] ?: $s['title'] . ' in Ethiopia',
+        'title' => $s['seo_title'] ?: $s['title'] . ' in Ethiopia — Price & Portfolio | KEDRE TECH',
         'description' => $s['seo_description'] ?: ($s['short_description'] . ' By KEDRE TECH in Addis Ababa, Ethiopia.'),
         'canonical' => abs_url('/services/' . $s['slug']),
         'image' => $s['image_path'] ? abs_url($s['image_path']) : null,
