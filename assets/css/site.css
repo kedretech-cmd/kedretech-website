@@ -979,3 +979,13 @@ main>.kt-section:nth-of-type(even){background:linear-gradient(180deg,#ecfdf5,#ff
    Tighten just this join to match the other section joins. */
 #why-us{padding-bottom:clamp(2.25rem,1.75rem + 2vw,3.5rem)}
 #process{padding-top:clamp(2.25rem,1.75rem + 2vw,3.5rem)}
+
+/* Featured post card (2026-12-26): on desktop the media pane stretched to
+   the text column height, so object-fit:cover sliced the thumbnail's
+   baked-in Amharic headline in half at the card's bottom edge. Keep the
+   pane at the thumbnail's own 16/9 ratio and contain the image so the
+   headline + logo always show whole; also halve the section padding
+   (~120px empty cream above and below the card). */
+.kt-featured-post{padding-block:clamp(1.25rem,1rem + 1.5vw,2rem)}
+.kt-featured-media{aspect-ratio:16/9;height:auto;min-height:0}
+.kt-featured-media img{object-fit:contain}
