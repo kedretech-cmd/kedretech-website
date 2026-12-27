@@ -994,3 +994,20 @@ main>.kt-section:nth-of-type(even){background:linear-gradient(180deg,#ecfdf5,#ff
    height with a soft mist background so the whole thumbnail centres in
    a finished-looking panel instead. */
 @media(min-width:992px){.kt-featured-media{aspect-ratio:auto;height:100%;background:linear-gradient(160deg,var(--kt-mist,#f3efff),#fff7e8)}}
+
+/* First-paint reveal (2026-12-27): the hero entrance faded the headline
+   in from opacity 0 (700ms + staggered delay), so the first thing a
+   visitor saw was a pale grey headline with copy/buttons missing; blog
+   cards half in view sat washed-out until scrolled (scroll-driven reveal
+   ran entry 0%->40% from opacity 0). Hero text now shows at full opacity
+   immediately (gentle rise only), and cards start at 55% opacity and
+   finish revealing by 18% entry, so nothing on screen looks faded. */
+@media (prefers-reduced-motion: no-preference) {
+  .kt-seq { animation-duration: 350ms; animation-delay: calc(var(--i, 0) * 40ms); }
+  @keyframes kt-rise { from { transform: translateY(10px); } to { transform: none; } }
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .kt-reveal { animation-range: entry 0% entry 18%; }
+  }
+  @keyframes kt-reveal { from { opacity: .55; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .kt-io .kt-reveal { opacity: .55; transform: translateY(14px); }
+}
