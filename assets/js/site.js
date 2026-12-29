@@ -43,28 +43,8 @@
     reveals.forEach(function (r) { revealIO.observe(r); });
   }
 
-  // Animated counters: the real number is already in the HTML; we only count up to it when it scrolls into view
-  var counters = $$('.kt-count[data-count]');
-  if (motionOK && counters.length && 'IntersectionObserver' in window) {
-    // Start from 0 (the real value stays in the HTML and in aria-label for screen readers and search engines)
-    counters.forEach(function (c) { c.dataset.final = c.textContent; c.setAttribute('aria-label', c.textContent); c.textContent = '0' + (c.dataset.suffix || ''); });
-    var countIO = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        countIO.unobserve(en.target);
-        var el = en.target, final = el.dataset.final, target = parseInt(el.dataset.count, 10), suffix = el.dataset.suffix || '';
-        var start = null, dur = 1100;
-        var step = function (ts) {
-          if (start === null) start = ts;
-          var t = Math.min(1, (ts - start) / dur), eased = 1 - Math.pow(1 - t, 3);
-          el.textContent = Math.round(target * eased) + suffix;
-          if (t < 1) requestAnimationFrame(step); else { el.textContent = final; el.removeAttribute('aria-label'); }
-        };
-        requestAnimationFrame(step);
-      });
-    }, { threshold: 0.4 });
-    counters.forEach(function (c) { countIO.observe(c); });
-  }
+  // Stats values stay as rendered (9 / 16 / 24h): the old count-up zeroed
+  // them until a scroll trigger fired, so the band could read 0/0/0h.
 
   // Pause / play the looping hero animation (WCAG 2.2.2)
   var motionBtn = $('[data-motion-toggle]');

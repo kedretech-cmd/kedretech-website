@@ -1018,3 +1018,11 @@ main>.kt-section:nth-of-type(even){background:linear-gradient(180deg,#ecfdf5,#ff
    were muted blue-grey on near-black and hard to read beside the yellow
    Home link. Use the hero's own light lavender for both. */
 .kt-page-head .breadcrumb{--bs-breadcrumb-divider-color:rgba(233,226,247,.65);--bs-breadcrumb-item-active-color:#e9e2f7}
+
+ 
+/* Stats band (2026-12-29): "Addis Ababa" wrapped onto two lines even on
+   desktop (value font up to 2.3rem in a quarter-width column), pushing
+   its label below the other three labels' shared baseline. Scale the
+   value with viewport width, never wrap it, and align labels. */
+.kt-stat{display:flex;flex-direction:column}
+.kt-stat strong{white-space:nowrap;font-size:clamp(1.05rem,4.2vw,2.1rem)}
