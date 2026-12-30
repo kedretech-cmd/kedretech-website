@@ -1026,3 +1026,10 @@ main>.kt-section:nth-of-type(even){background:linear-gradient(180deg,#ecfdf5,#ff
    value with viewport width, never wrap it, and align labels. */
 .kt-stat{display:flex;flex-direction:column}
 .kt-stat strong{white-space:nowrap;font-size:clamp(1.05rem,4.2vw,2.1rem)}
+
+/* Sub-page head (2026-12-30): hero padding + margin-bottom + the next
+   section's top padding stacked into a tall empty band, pushing the
+   form/cards below the first screen on /order, /portfolio, /contact.
+   Tighten the head and the join so content starts sooner. */
+.kt-page-head{padding-block:clamp(1.75rem,1.25rem + 2vw,2.75rem) clamp(1.5rem,1rem + 1.5vw,2.25rem);margin-bottom:0}
+.kt-page-head + .kt-section{padding-top:clamp(1.75rem,1.25rem + 2vw,2.75rem)}
