@@ -2,7 +2,7 @@
 /* Automatic database upgrades. Runs once, on the first request after new files are uploaded,
    so existing sites never need a manual phpMyAdmin step. Each step is idempotent. */
 
-const SCHEMA_VERSION = 6;
+const SCHEMA_VERSION = 7;
 
 function column_exists(string $table, string $column): bool
 {
@@ -30,6 +30,7 @@ function run_migrations(): void
         if ($current < 4) migrate_to_4();
         if ($current < 5) migrate_to_5();
         if ($current < 6) migrate_to_6();
+        if ($current < 7) migrate_to_7();
         save_setting('schema_version', (string)SCHEMA_VERSION, 'system');
     } catch (Throwable $e) {
         error_log('migration failed: ' . $e->getMessage());
@@ -214,4 +215,21 @@ function migrate_to_5(): void
 function migrate_to_6(): void
 {
     q("UPDATE website_settings SET setting_value = REPLACE(setting_value, '11|Projects in our portfolio', '16|Projects in our portfolio') WHERE setting_key = 'stats'");
+}
+
+/** v7 (31 Dec 2026): CodeSuq was renamed CodeMen (live at codemen.cv, 27 Dec 2026);
+    the portfolio still showed the old name and a Stripe tech line. Slug stays 'codesuq'
+    so the existing /portfolio/codesuq address and cover image keep working. */
+function migrate_to_7(): void
+{
+    q("UPDATE portfolio SET
+            title = 'CodeMen',
+            summary = REPLACE(summary, 'CodeSuq', 'CodeMen'),
+            description = REPLACE(description, 'CodeSuq', 'CodeMen'),
+            technologies = 'JavaScript, Neon, Vercel',
+            live_url = 'https://codemen.cv'
+        WHERE slug = 'codesuq' AND title = 'CodeSuq'");
+    q("UPDATE portfolio_images i JOIN portfolio p ON p.id = i.portfolio_id
+        SET i.alt_text = REPLACE(i.alt_text, 'CodeSuq', 'CodeMen')
+        WHERE p.slug = 'codesuq' AND i.alt_text LIKE '%CodeSuq%'");
 }
