@@ -67,7 +67,7 @@
         <?php if ($social = social_links()): ?>
         <h2 class="mt-4">Follow us</h2>
         <ul class="kt-follow">
-          <?php foreach ($social as $so): ?><li><a href="<?= e($so['url']) ?>" target="_blank" rel="noopener"><i class="bi <?= e($so['icon']) ?>" aria-hidden="true"></i><?= e($so['label']) ?><span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          <?php foreach ($social as $so): ?><li><a href="<?= e($so['url']) ?>" target="_blank" rel="noopener"><i class="bi <?= e($so['icon']) ?> me-2" aria-hidden="true"></i><?= e($so['label']) ?><span class="visually-hidden"> (opens in a new tab)</span></a></li>
           <?php endforeach; ?></ul>
         <?php endif; ?>
       </div>
